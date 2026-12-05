@@ -10,6 +10,14 @@
     --primary:#0F4A42; --primary-light:#1C7A6C; --primary-dim:#DCEBE7; --border:#D6E2DE;
     --monitor-bg:#081815; --monitor-text:#6EE7B7; --monitor-amber:#F5C15A; --danger:#B4472C; --radius:10px; --accent-2:#1C7A6C;
   }
+  .sfrow{border:1px solid var(--border); border-left:4px solid var(--primary-light); border-radius:8px; padding:8px 10px; margin-top:8px; background:var(--surface-alt);}
+  .sfrow .sfhead{display:flex; gap:6px; align-items:flex-end; flex-wrap:wrap;}
+  .sfrow .sfhead > div{flex:1 1 90px; min-width:84px;}
+  .sfrow .sfhead select{padding:6px 4px; font-size:0.82rem;}
+  .sfrow .sfx{flex:0 0 auto; min-width:0; border:1px solid var(--border); background:var(--surface); border-radius:6px; padding:4px 9px; cursor:pointer; color:var(--danger); font-weight:700;}
+  .sfrow .sfacts{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px;}
+  .sfrow .sfacts label{font-size:0.8rem; display:flex; gap:5px; align-items:center;}
+  .sfrow .sfhint{display:none; color:var(--danger); font-weight:700; font-size:0.78rem; margin-top:6px;}
   *{box-sizing:border-box;}
   body{margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; line-height:1.45;}
   .wrap{max-width:1180px;margin:0 auto;padding:20px 20px 80px;}
@@ -413,32 +421,20 @@
     <div class="abgrid">
       <fieldset>
         <legend>A — Airway</legend>
-        <label class="field">Airway status</label>
-        <select id="a_status" onchange="toggleOtherField('a_status')">
-          <option value="patent">Patent, speaking freely in full sentences</option>
-          <option value="secretions">Airway secretions, suctioned</option>
-          <option value="snoring">Snoring/partial obstruction, repositioned</option>
-          <option value="Other (specify)">Other (specify)</option>
-        </select>
-        <input type="text" id="a_status_other" placeholder="describe airway concern" style="display:none; margin-top:4px;">
+        <div class="opt"><input type="checkbox" id="A_normal_chk"><label>Airway patent, speaking freely in full sentences (tick only if true)</label></div>
+        <div class="hint">Anything not normal - add a finding:</div>
+        <div class="sfwrap" id="sf_A_wrap"></div>
+        <button type="button" class="reword" style="padding:5px 11px; font-size:0.76rem; margin-top:6px;" onclick="addSF('A')">+ Add finding</button>
       </fieldset>
 
       <fieldset>
         <legend>B — Breathing</legend>
         <div class="opt"><input type="checkbox" class="optB" data-key="B_rr" checked><label>RR (uses RR field)</label></div>
         <div class="opt"><input type="checkbox" class="optB" data-key="B_spo2" checked><label>SpO2 / O2 device (uses SpO2 field)</label></div>
-        <label class="field">Breath sounds</label>
-        <select id="b_sounds" onchange="toggleOtherField('b_sounds')">
-          <option value="clear">Clear, no added sounds, no distress</option>
-          <option value="chesty">Chesty / productive cough</option>
-          <option value="wheeze">Wheeze on auscultation</option>
-          <option value="crackles">Crackles/creps on auscultation</option>
-          <option value="reduced">Reduced air entry</option>
-          <option value="stridor">Stridor (urgent)</option>
-          <option value="Other (specify)">Other (specify)</option>
-        </select>
-        <input type="text" id="b_sounds_other" placeholder="describe respiratory concern" style="display:none; margin-top:4px;">
-        <div class="opt" style="margin-top:8px;"><input type="checkbox" id="B_nebs_chk"><label>Nebulisers given, effective</label></div>
+        <div class="opt" style="margin-top:6px;"><input type="checkbox" id="B_normal_chk"><label>Chest clear, no added sounds, no breathing difficulty (tick only if true)</label></div>
+        <div class="hint">Anything not normal (wheeze, cough, shortness of breath...) - add a finding:</div>
+        <div class="sfwrap" id="sf_B_wrap"></div>
+        <button type="button" class="reword" style="padding:5px 11px; font-size:0.76rem; margin-top:6px;" onclick="addSF('B')">+ Add finding</button>
         <div class="opt"><input type="checkbox" id="B_wean_chk" onchange="toggleShow('B_wean_chk','B_wean_reveal')"><label>Oxygen weaned during shift</label></div>
         <div class="reveal" id="B_wean_reveal"><div class="row2">
           <div><label class="field">From</label><input type="text" id="B_wean_from" placeholder="e.g. 40% venturi"></div>
@@ -459,8 +455,9 @@
         <div class="opt"><input type="checkbox" class="optC" data-key="C_no_poor_circ" checked><label>No poor circulation/oedema</label></div>
         <div class="opt"><input type="checkbox" class="optC" data-key="C_no_cp"><label>No chest pain/palpitations</label></div>
         <div class="opt"><input type="checkbox" class="optC" data-key="C_bp_med"><label>BP medication given</label></div>
-        <div class="opt"><input type="checkbox" id="C_other_chk" onchange="toggleShow('C_other_chk','C_other_reveal')"><label>Circulatory concern noted</label></div>
-        <div class="reveal" id="C_other_reveal"><input type="text" id="C_other_text" placeholder="Describe circulatory concern"></div>
+        <div class="hint">Anything not normal - add a finding:</div>
+        <div class="sfwrap" id="sf_C_wrap"></div>
+        <button type="button" class="reword" style="padding:5px 11px; font-size:0.76rem; margin-top:6px;" onclick="addSF('C')">+ Add finding</button>
       </fieldset>
 
       <fieldset>
@@ -472,6 +469,9 @@
         <div class="reveal" id="D_baseline_reveal"><input type="text" id="D_baseline_text" placeholder="condition (optional) — defaults to 'known dementia/cognitive impairment'"></div>
         <div class="opt"><input type="checkbox" id="D_other_chk" onchange="toggleShow('D_other_chk','D_other_reveal'); renderNEWS2(); updateNeuroHint();"><label>New confusion / neuro concern (acute change)</label></div>
         <div class="reveal" id="D_other_reveal"><input type="text" id="D_other_text" placeholder="Describe neuro/confusion finding"></div>
+        <div class="hint" style="margin-top:8px;">Other findings (drowsy, agitated, headache, new weakness...) - add a finding:</div>
+        <div class="sfwrap" id="sf_D_wrap"></div>
+        <button type="button" class="reword" style="padding:5px 11px; font-size:0.76rem; margin-top:6px;" onclick="addSF('D')">+ Add finding</button>
 
         <div class="hint" id="D_neuro_hint" style="display:none; color:var(--primary); font-weight:600; background:var(--primary-dim); padding:8px 10px; border-radius:var(--radius); margin-top:10px;">Consciousness has changed - consider checking pupils and muscle power below.</div>
         <div class="opt" style="margin-top:10px;"><input type="checkbox" id="D_pupils_chk" onchange="toggleShow('D_pupils_chk','D_pupils_reveal')"><label>Pupils assessed (optional - e.g. when consciousness changes)</label></div>
@@ -512,7 +512,10 @@
         <div class="opt"><input type="checkbox" class="optE" data-key="E_pressure_intact" checked><label>Pressure areas intact</label></div>
         <div class="opt"><input type="checkbox" class="optE" data-key="E_turned"><label>Turned &amp; repositioned, pressure areas checked</label></div>
         <div class="opt"><input type="checkbox" class="optE" data-key="E_skinmap"><label>Skin map completed (SSKIN)</label></div>
-        <div class="opt"><input type="checkbox" id="E_pu_chk" onchange="toggleShow('E_pu_chk','E_pu_reveal')"><label>Pressure ulcer present</label></div>
+        <div class="hint" style="margin-top:6px;">Temperature or skin concerns - add a finding:</div>
+        <div class="sfwrap" id="sf_E_wrap"></div>
+        <button type="button" class="reword" style="padding:5px 11px; font-size:0.76rem; margin-top:6px;" onclick="addSF('E')">+ Add finding</button>
+        <div class="opt" style="margin-top:8px;"><input type="checkbox" id="E_pu_chk" onchange="toggleShow('E_pu_chk','E_pu_reveal')"><label>Pressure ulcer present</label></div>
         <div class="reveal" id="E_pu_reveal"><label class="field">Grade &amp; site</label><input type="text" id="E_pu_text" placeholder="e.g. Grade 2, sacrum, covered with dressing, looks clean"></div>
         <div class="opt"><input type="checkbox" class="optE" data-key="E_teds"><label>TEDs in situ</label></div>
         <div class="opt"><input type="checkbox" id="E_tedsremoved_chk" onchange="toggleShow('E_tedsremoved_chk','E_tedsremoved_reveal')"><label>TEDs removed (reason)</label></div>
@@ -757,7 +760,7 @@
 <!-- BLOOD RESULTS -->
   <div class="card">
     <h2>Blood Results <span class="tag">optional</span></h2>
-    <div class="hint" id="tpnRefeedingHint" style="display:none; color:var(--primary); font-weight:700; background:var(--primary-dim); padding:8px 10px; border-radius:var(--radius);">Patient on TPN — remember to check refeeding bloods (Phosphate, Potassium, Magnesium) daily. <button type="button" class="reword" style="padding:4px 10px; font-size:0.72rem; margin-left:6px;" onclick="addRefeedingBloodEntries()">+ Add refeeding bloods</button></div>
+    <div class="hint" id="tpnRefeedingHint" style="display:none; color:var(--primary); font-weight:700; background:var(--primary-dim); padding:8px 10px; border-radius:var(--radius);">Patient on <span id="refeedFeedType">TPN</span> — remember to check refeeding bloods (Phosphate, Potassium, Magnesium) daily. <button type="button" class="reword" style="padding:4px 10px; font-size:0.72rem; margin-left:6px;" onclick="addRefeedingBloodEntries()">+ Add refeeding bloods</button></div>
     <div class="opt"><input type="checkbox" id="BR_chk" onchange="toggleShow('BR_chk','BR_reveal')"><label>Document deranged blood result(s) this shift</label></div>
     <div class="reveal" id="BR_reveal">
       <div id="bloodResultEntriesContainer"></div>
@@ -1163,8 +1166,7 @@ const DEVICES_VASCULAR = [
 
 const DEVICES_FEEDING = [
   {id:'ngtube', label:'NG tube'},
-  {id:'jejunostomy', label:'Jejunostomy (feeding tube)'},
-  {id:'peg', label:'PEG (gastrostomy feeding tube)'},
+  {id:'enteral', label:'Enteral feeding (NG / PEG / jejunostomy)'},
   {id:'tpn', label:'TPN'},
   {id:'stoma', label:'Stoma'},
 ];
@@ -1285,11 +1287,23 @@ function updateHDHint(){
   if(h) h.style.display = (need && !ticked) ? 'block' : 'none';
 }
 function onComorbidChange(){ toggleDMInsulin(); updateDementiaHint(); updateHDHint(); }
-function renderDeviceSectionsSafe(){ renderDeviceSections(); updateTPNRefeedingHint(); updatePostOpHints(); syncBMDevice(); updateDementiaHint(); updateHDHint(); }
+function updateChestDrainHint(){
+  const v = getVal('cd_drainage_type') || '';
+  const h = document.getElementById('cdFluidHint');
+  if(h) h.style.display = (v.startsWith('Heavily blood-stained') || v.startsWith('Sanguinous')) ? 'block' : 'none';
+}
+function renderDeviceSectionsSafe(){ renderDeviceSections(); updateChestDrainHint(); updateTPNRefeedingHint(); updatePostOpHints(); syncBMDevice(); updateDementiaHint(); updateHDHint(); }
 function updateTPNRefeedingHint(){
-  const tpnTicked = document.querySelector('#dev_tpn input')?.checked;
+  const on = (id)=>document.querySelector('#dev_'+id+' input')?.checked;
+  const ngFeeding = on('ngtube') && (getVal('ng_reason')||'').startsWith('Enteral feeding');
+  const types = [];
+  if(on('tpn')) types.push('TPN');
+  if(on('enteral')) types.push('enteral feed');
+  if(ngFeeding) types.push('NG feed');
   const hint = document.getElementById('tpnRefeedingHint');
-  if(hint) hint.style.display = tpnTicked ? 'block' : 'none';
+  const span = document.getElementById('refeedFeedType');
+  if(span && types.length) span.textContent = types.join(' / ');
+  if(hint) hint.style.display = types.length ? 'block' : 'none';
 }
 function addRefeedingBloodEntries(){
   document.getElementById('BR_chk').checked = true;
@@ -1524,8 +1538,96 @@ function toggleRibReferralSlip(){
   const rev = document.getElementById('ribReferralSlipReveal');
   if(rev) rev.classList.toggle('show', val.startsWith('Step 3'));
 }
+const SF_FREQ = [['constant','Constant'],['often','Often'],['sometimes','Sometimes'],['occasional','Occasional'],['once only','Once only']];
+const SF_TREND = [['improving','Improving'],['no change','No change'],['getting worse','Getting worse']];
+const SF_NEB_DRUGS = ['Salbutamol 2.5mg','Salbutamol 5mg','Ipratropium bromide 500 micrograms','Salbutamol and ipratropium'];
+const SF_CFG = {
+  A:{findings:[{k:'Noisy breathing'},{k:'Snoring / partly blocked airway'},{k:'Secretions in the airway'},{k:'Hoarse voice'},{k:'Cannot speak in full sentences'},{k:'Stridor',urgent:true}],
+     actions:[{k:'Repositioned / airway opened'},{k:'Suctioned'},{k:'Sat upright'},{k:'Oxygen given'},{k:'Surgical SHO informed'},{k:'MET / outreach called'}]},
+  B:{findings:[{k:'Wheeze'},{k:'Stridor',urgent:true},{k:'Crackles / creps'},{k:'Chesty cough with sputum'},{k:'Dry cough'},{k:'Shortness of breath'},{k:'Reduced air entry'},{k:'Pain when breathing in'}],
+     actions:[{k:'Nebuliser given',neb:true},{k:'Sat upright'},{k:'Oxygen started / increased'},{k:'Deep breathing / chest physio'},{k:'Incentive spirometer used'},{k:'Suctioned'},{k:'Pain relief given'},{k:'ABG / VBG taken'},{k:'Surgical SHO informed'},{k:'MET / outreach called'}]},
+  C:{findings:[{k:'Chest pain',urgent:true},{k:'Palpitations'},{k:'Dizzy on standing'},{k:'Low blood pressure'},{k:'High blood pressure'},{k:'Swollen legs / oedema'},{k:'Cold hands and feet'},{k:'Bleeding'}],
+     actions:[{k:'Lay flat / legs raised'},{k:'Observations repeated'},{k:'ECG done'},{k:'IV fluids given'},{k:'BP medication given'},{k:'BP medication held'},{k:'Pressure applied to bleeding'},{k:'Surgical SHO informed'},{k:'MET / outreach called'}]},
+  D:{findings:[{k:'Drowsy'},{k:'Agitated (verbal)'},{k:'Agitated (physical)'},{k:'Hallucinations'},{k:'Dizziness'},{k:'Headache'},{k:'New weakness or numbness',urgent:true},{k:'Difficulty speaking',urgent:true},{k:'Seizure',urgent:true}],
+     actions:[{k:'Reassured and reorientated'},{k:'BM checked'},{k:'Pupils checked'},{k:'PRN medication given'},{k:'Pain relief given'},{k:'Kept in sight / safety measures'},{k:'Specialist HCA requested'},{k:'Surgical SHO informed'},{k:'MET / outreach called'}]},
+  E:{findings:[{k:'Raised temperature'},{k:'Low temperature / feeling cold'},{k:'Shivering / rigors'},{k:'Sweaty / clammy'},{k:'Skin redness'},{k:'Skin rash'},{k:'Swelling'},{k:'Itching'}],
+     actions:[{k:'Paracetamol given'},{k:'Fan / light bedding used'},{k:'Warm blankets given'},{k:'Observations repeated'},{k:'Sepsis screen done'},{k:'Skin checked, cream applied'},{k:'Dressing changed'},{k:'Surgical SHO informed'},{k:'MET / outreach called'}]}
+};
+const sfCount = {A:0,B:0,C:0,D:0,E:0};
+function addSF(L){
+  const cfg = SF_CFG[L]; sfCount[L]++; const n = sfCount[L]; const id = `sf_${L}_${n}`;
+  const opt = (arr)=>arr.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+  const div = document.createElement('div');
+  div.className = 'sfrow'; div.id = id; div.dataset.l = L; div.dataset.n = n;
+  div.innerHTML = `
+    <div class="sfhead">
+      <div><label class="field">Finding</label>
+        <select id="${id}_find" onchange="sfChanged('${L}',${n})"><option value="">- choose -</option>${cfg.findings.map(f=>`<option value="${f.k}">${f.k}</option>`).join('')}<option value="Other (specify)">Other (specify)</option></select>
+        <input type="text" id="${id}_find_other" placeholder="describe" style="display:none; margin-top:4px;"></div>
+      <div><label class="field">How often</label><select id="${id}_freq"><option value="">-</option>${opt(SF_FREQ)}</select></div>
+      <div><label class="field">Trend</label><select id="${id}_trend" onchange="sfChanged('${L}',${n})"><option value="">-</option>${opt(SF_TREND)}</select></div>
+      <button type="button" class="sfx" title="Remove this finding" onclick="removeSF('${L}',${n})">&times;</button>
+    </div>
+    <div class="sfacts">${cfg.actions.map((a,i)=>`<label><input type="checkbox" id="${id}_act_${i}" onchange="sfChanged('${L}',${n})">${a.k}</label>`).join('')}</div>
+    ${cfg.actions.some(a=>a.neb) ? `<div class="reveal" id="${id}_neb"><div class="row2" style="margin-top:6px;">
+      <div><label class="field">Nebuliser</label><select id="${id}_neb_drug" onchange="toggleOtherField('${id}_neb_drug')"><option value="">-</option>${SF_NEB_DRUGS.map(d=>`<option>${d}</option>`).join('')}<option value="Other (specify)">Other (specify)</option></select>
+        <input type="text" id="${id}_neb_drug_other" placeholder="specify" style="display:none; margin-top:4px;"></div>
+      <div><label class="field">Given at (time / times)</label><input type="text" id="${id}_neb_time" placeholder="e.g. 14:00 and 20:00"></div></div></div>` : ''}
+    <input type="text" id="${id}_notes" placeholder="extra detail (optional)" style="margin-top:6px;">
+    <div class="sfhint" id="${id}_hint"></div>`;
+  document.getElementById(`sf_${L}_wrap`).appendChild(div);
+  return n;
+}
+function removeSF(L,n){ document.getElementById(`sf_${L}_${n}`)?.remove(); }
+function sfChanged(L,n){
+  const id = `sf_${L}_${n}`, cfg = SF_CFG[L];
+  const find = getVal(id+'_find');
+  toggleOtherField(id+'_find');
+  const other = document.getElementById(id+'_find_other');
+  if(other) other.style.display = find==='Other (specify)' ? 'block' : 'none';
+  const fdef = cfg.findings.find(f=>f.k===find);
+  const worse = getVal(id+'_trend')==='getting worse';
+  const shoIdx = cfg.actions.findIndex(a=>a.k==='Surgical SHO informed');
+  const shoDone = shoIdx>=0 && document.getElementById(`${id}_act_${shoIdx}`)?.checked;
+  const hint = document.getElementById(id+'_hint');
+  let msg = '';
+  if(fdef && fdef.urgent) msg = 'Urgent finding - escalate straight away (surgical SHO / MET).';
+  else if(worse && !shoDone) msg = 'Getting worse - consider escalating. Tick "Surgical SHO informed" once done.';
+  if(hint){ hint.textContent = msg; hint.style.display = msg ? 'block' : 'none'; }
+  cfg.actions.forEach((a,i)=>{
+    if(a.neb){ document.getElementById(id+'_neb')?.classList.toggle('show', !!document.getElementById(`${id}_act_${i}`)?.checked); }
+  });
+}
+function buildSFLines(L){
+  const cfg = SF_CFG[L], out = [];
+  document.querySelectorAll(`#sf_${L}_wrap .sfrow`).forEach(row=>{
+    const id = row.id;
+    let find = getVal(id+'_find');
+    if(find==='Other (specify)') find = getVal(id+'_find_other');
+    if(!find) return;
+    const freq = getVal(id+'_freq'), trend = getVal(id+'_trend'), notes = getVal(id+'_notes');
+    let t = capitalize(find);
+    if(freq) t += ', ' + freq;
+    if(trend) t += ', ' + trend;
+    t += '.';
+    const acts = [];
+    cfg.actions.forEach((a,i)=>{
+      if(!document.getElementById(`${id}_act_${i}`)?.checked) return;
+      if(a.neb){
+        let drug = getVal(id+'_neb_drug'); if(drug==='Other (specify)') drug = getVal(id+'_neb_drug_other');
+        const nt = getVal(id+'_neb_time');
+        acts.push(`nebuliser${drug ? ' ('+drug+')' : ''} given${nt ? ' at '+nt : ''}`);
+      } else acts.push(a.k.charAt(0).toLowerCase()+a.k.slice(1));
+    });
+    if(acts.length) t += ' Action taken: ' + acts.join('; ') + '.';
+    if(notes) t += ' ' + capitalize(notes.replace(/\.*$/,'')) + '.';
+    out.push(t);
+  });
+  return out;
+}
 function toggleNGFeedingChecklist(){
   const reasonVal = getVal('ng_reason');
+  setTimeout(updateTPNRefeedingHint, 0);
   const isFeeding = reasonVal.startsWith('Enteral feeding');
   const isDecompression = reasonVal.startsWith('Gastric decompression');
   const rev = document.getElementById('ngFeedingChecklist');
@@ -2168,6 +2270,15 @@ const STATIC_PHRASES = {
   A_snoring: ["Snoring/partial airway obstruction noted; repositioned to improve airway patency.", "Snoring noted at rest; repositioned, airway noise improved.", "Partial obstruction with snoring; head/neck repositioned, improved."],
   B_chesty: ["Chest sounds chesty with a productive cough; nebulisers/chest physio considered.", "Productive, chesty cough noted; encouraged deep breathing and effective coughing.", "Chesty chest noted, sputum expectorated; nebulisers given as prescribed."],
   B_wheeze: ["Wheeze audible on auscultation; nebulisers given as prescribed, surgical team aware.", "Expiratory wheeze noted, bronchodilator/nebuliser given with some effect.", "Wheeze heard bilaterally; nebulised treatment administered."],
+  B_wheeze_int: [
+    "Patient has occasional wheeze, not constant, which settles after a nebuliser.",
+    "Wheeze comes and goes rather than being constant, and eases with a nebuliser.",
+    "Occasional wheeze heard, not all the time; breathing improves after nebuliser treatment."
+  ],
+  B_wheeze_int_n: [
+    "Patient has occasional wheeze, not constant.",
+    "Wheeze comes and goes rather than being constant."
+  ],
   B_crackles: ["Crackles/creps heard on auscultation; surgical team aware, monitored closely.", "Bibasal crackles noted; chest physiotherapy input requested.", "Crackles audible on auscultation, sputum sample considered."],
   B_reduced_entry: ["Reduced air entry noted on the affected side; surgical team informed.", "Air entry reduced compared to the contralateral side; chest X-ray considered.", "Diminished air entry noted; escalated to surgical team."],
   B_stridor: ["Stridor heard \u2014 surgical SHO informed urgently, airway closely monitored.", "Audible stridor noted; escalated urgently, anaesthetic/surgical SHO informed."],
@@ -2602,19 +2713,40 @@ const PCA_CONDITIONS = [
   {c:'Inadequate analgesia despite appropriate PCA use', r:'Pain and PCA demand/delivery ratio reassessed, acute pain team contacted, background/bolus settings reviewed.'},
   {c:'Persistent nausea/vomiting despite antiemetics', r:'Antiemetic given/reviewed, acute pain team/anaesthetist informed if ongoing.'},
 ];
-const PEG_CONCERNS = [
+const ENTERAL_FEEDS = [
+  '',
+  'Nutrison Standard','Nutrison Multi Fibre','Fresubin Original','Fresubin Original Fibre','Osmolite','Jevity',
+  'Nutrison Energy','Nutrison Energy Multi Fibre','Fresubin Energy','Fresubin Energy Fibre','Osmolite 1.5','Jevity 1.5','Vital 1.5',
+  'Nutrison Protein Plus','Nutrison Protein Plus Multi Fibre','Fresubin HP Energy','Nutrison Protein Intense',
+  'Nutrison Peptisorb','Peptamen','Peptamen HN',
+  'Nutrison Diason Energy HP (diabetes)','Nutrison Concentrated (fluid restricted)','Fresubin 2 kcal','Nutrison Low Sodium','Nutrison Soya (cow\u2019s milk intolerance)','Nutrison MCT (fat malabsorption)'
+];
+const REFEED_OPTIONS = ['','Low risk','High risk','Not yet assessed'];
+function refeedLine(v){
+  if(v==='High risk') return pick([
+    'High risk of refeeding syndrome \u2014 refeeding bloods (phosphate, potassium, magnesium) monitored daily, thiamine and vitamins as prescribed, feed increased only as per the dietitian plan.',
+    'Assessed as high risk for refeeding syndrome \u2014 daily refeeding bloods (phosphate, potassium, magnesium), thiamine and vitamins as prescribed, and feeding rate follows the dietitian plan.'
+  ]);
+  if(v==='Low risk') return pick(['Assessed as low risk for refeeding syndrome; routine electrolyte monitoring continued.','Low refeeding risk; standard electrolyte monitoring maintained.']);
+  if(v==='Not yet assessed') return 'Refeeding risk not yet assessed.';
+  return '';
+}
+const ENT_CONCERNS = [
   {t:'Tube blocked \u2014 flushed gently with warm water, surgical SHO and nutrition team informed'},
-  {t:'Tube dislodged or pulled out \u2014 nothing given via PEG, surgical SHO informed urgently'},
+  {t:'Tube dislodged or pulled out \u2014 nothing given via the tube, surgical SHO informed urgently'},
   {t:'Pain or bloating with feeding \u2014 feed stopped, surgical SHO informed'},
   {t:'Vomiting or reflux with feed \u2014 feed stopped, sat upright, surgical SHO informed'},
+  {t:'Diarrhoea with feed \u2014 stool chart checked, surgical SHO and dietitian informed'},
   {t:'Tube cracked or split \u2014 surgical SHO and nutrition team informed'},
 ];
-const PEG_CARE = [
+const ENT_CARE = [
   'tube flushed before and after feed and medication',
   'sat upright (30-45 degrees) during feeding and for 30-60 minutes after',
-  'site cleaned and dried',
-  'external bumper checked \u2014 sitting close to the skin, not tight',
-  'tube secured to the abdomen',
+  'feed and rate checked against the feeding regimen',
+  'feeding set changed / hung time checked',
+  'site cleaned and dried (PEG / jejunostomy)',
+  'external bumper checked \u2014 sitting close to the skin, not tight (PEG)',
+  'tube secured',
   'tube advanced and rotated as per local protocol (established PEG only)',
   'pain assessed during feeding and flushing',
 ];
@@ -2726,48 +2858,56 @@ const DEVICE_TEMPLATES = {
       return base;
     }
   },
-  peg: {
-    title:'PEG (gastrostomy feeding tube)',
-    pegCare: true,
+  enteral: {
+    title:'Enteral feeding',
+    entCare: true,
     fields:[
-      {id:'peg_day', label:'Days since insertion', type:'number'},
-      {id:'peg_use', label:'Use of PEG', type:'select', options:['','Not yet cleared for use \u2014 nothing given via PEG until the team confirms','Cleared for use by the surgical/endoscopy team']},
-      {id:'peg_site', label:'Site', type:'select', options:['','Clean, dry and intact','Red or sore around the site','Leaking around the site','Bleeding at the site','Excess granulation tissue at the site']},
-      {id:'peg_length', label:'Tube mark at skin (cm, optional)', type:'text', placeholder:'e.g. 4'},
-      {id:'peg_mode', label:'Feeding', type:'select', options:['','Continuous pump feed','Bolus feed','Not being fed \u2014 flushes and medications only']},
-      {id:'peg_feed', label:'Feed type', type:'select_other', options:['','Nutrison Standard','Nutrison Protein Plus','Nutrison Energy','Peptamen','Vital 1.5']},
-      {id:'peg_rate', label:'Rate (ml/hr, pump feed)', type:'number'},
-      {id:'peg_feedstart', label:'Feed started at', type:'text', placeholder:'e.g. 20:00'},
+      {id:'ent_route', label:'Feeding route (tube type)', type:'select_other', options:['','NG tube (nasogastric)','NJ tube (nasojejunal)','PEG (gastrostomy)','RIG / PRG (radiologically inserted gastrostomy)','Jejunostomy (surgical feeding jejunostomy)','PEJ (percutaneous jejunostomy)']},
+      {id:'ent_mode', label:'Feeding', type:'select', options:['','Continuous pump feed','Bolus feed','Not being fed \u2014 flushes and medications only']},
+      {id:'ent_feed', label:'Feed type', type:'select_other', options:ENTERAL_FEEDS},
+      {id:'ent_rate', label:'Rate (ml/hr, pump feed)', type:'number'},
+      {id:'ent_feedstart', label:'Feed started at', type:'text', placeholder:'e.g. 20:00'},
+      {id:'ent_refeed', label:'Refeeding syndrome risk', type:'select', options:REFEED_OPTIONS},
+      {id:'ent_day', label:'Days since insertion (PEG / jejunostomy)', type:'number'},
+      {id:'ent_use', label:'Use of tube (newly inserted PEG / jejunostomy)', type:'select', options:['','Not yet cleared for use \u2014 nothing given via the tube until the team confirms','Cleared for use by the surgical/endoscopy team']},
+      {id:'ent_site', label:'Tube site (PEG / jejunostomy)', type:'select', options:['','Clean, dry and intact','Red or sore around the site','Leaking around the site','Bleeding at the site','Excess granulation tissue at the site']},
+      {id:'ent_length', label:'Tube mark at skin / nostril (cm, optional)', type:'text', placeholder:'e.g. 4'},
     ],
     build:(f)=>{
       const lc=(t)=>t.charAt(0).toLowerCase()+t.slice(1);
       const out=[];
-      out.push(`Patient has a PEG tube in situ${f.peg_day ? ' (day '+f.peg_day+' after insertion)' : ''}.`);
-      if(f.peg_use) out.push(f.peg_use+'.');
-      if(f.peg_site){
+      const route = f.ent_route || '';
+      const isNasal = /^N[GJ]/.test(route);
+      out.push(route ? `Enteral feeding via ${route}${f.ent_day ? ' (day '+f.ent_day+' after insertion)' : ''}.` : 'Patient on enteral feeding.');
+      if(f.ent_use) out.push(f.ent_use+'.');
+      if(f.ent_site){
         const siteMap = {
-          'Clean, dry and intact':'PEG site clean, dry and intact.',
-          'Red or sore around the site':'PEG site red or sore \u2014 surgical SHO informed.',
-          'Leaking around the site':'PEG site leaking \u2014 dressing changed, bumper checked, surgical SHO informed.',
-          'Bleeding at the site':'PEG site bleeding \u2014 nothing given via PEG, surgical SHO informed.',
-          'Excess granulation tissue at the site':'Excess granulation tissue at the PEG site \u2014 nutrition team informed.'
+          'Clean, dry and intact':'Tube site clean, dry and intact.',
+          'Red or sore around the site':'Tube site red or sore \u2014 surgical SHO informed.',
+          'Leaking around the site':'Tube site leaking \u2014 dressing changed, bumper checked, surgical SHO informed.',
+          'Bleeding at the site':'Tube site bleeding \u2014 nothing given via the tube, surgical SHO informed.',
+          'Excess granulation tissue at the site':'Excess granulation tissue at the tube site \u2014 nutrition team informed.'
         };
-        out.push(siteMap[f.peg_site] || `PEG site: ${lc(f.peg_site)}.`);
+        out.push(siteMap[f.ent_site] || `Tube site: ${lc(f.ent_site)}.`);
       }
-      if(f.peg_length) out.push(`Tube mark at skin ${f.peg_length}cm.`);
-      if(f.peg_mode){
-        if(f.peg_mode.startsWith('Not being fed')) out.push('Not being fed via PEG \u2014 flushes and medications only.');
+      if(f.ent_length) out.push(isNasal ? `Tube secured at ${f.ent_length}cm at the nostril.` : `Tube mark at skin ${f.ent_length}cm.`);
+      if(f.ent_mode){
+        if(f.ent_mode.startsWith('Not being fed')) out.push('Not being fed \u2014 flushes and medications only.');
         else {
-          const feed = f.peg_feed ? ` with ${f.peg_feed}` : '';
-          const rate = (f.peg_mode==='Continuous pump feed' && f.peg_rate) ? ` at ${f.peg_rate}ml/hr` : '';
-          const start = f.peg_feedstart ? `, started at ${f.peg_feedstart}` : '';
-          out.push(`Feeding via PEG: ${lc(f.peg_mode)}${feed}${rate}${start}.`);
+          const feed = f.ent_feed ? ` with ${f.ent_feed}` : '';
+          const rate = (f.ent_mode==='Continuous pump feed' && f.ent_rate) ? ` at ${f.ent_rate}ml/hr` : '';
+          const start = f.ent_feedstart ? `, started at ${f.ent_feedstart}` : '';
+          out.push(`Feed: ${lc(f.ent_mode)}${feed}${rate}${start}.`);
         }
+      } else if(f.ent_feed){
+        out.push(`Feed: ${f.ent_feed}${f.ent_rate ? ' at '+f.ent_rate+'ml/hr' : ''}.`);
       }
-      const concerns = PEG_CONCERNS.filter((c,i)=>document.getElementById('peg_concern_'+i)?.checked).map(c=>c.t);
+      const rf = refeedLine(f.ent_refeed);
+      if(rf) out.push(rf);
+      const concerns = ENT_CONCERNS.filter((c,i)=>document.getElementById('ent_concern_'+i)?.checked).map(c=>c.t);
       if(concerns.length) out.push('Concern: '+concerns.join('; ')+'.');
-      const care = PEG_CARE.filter((c,i)=>document.getElementById('peg_care_'+i)?.checked);
-      const other = getVal('peg_care_other');
+      const care = ENT_CARE.filter((c,i)=>document.getElementById('ent_care_'+i)?.checked);
+      const other = getVal('ent_care_other');
       if(other) care.push(other);
       if(care.length) out.push('Care: '+care.join('; ')+'.');
       return out.join(' ');
@@ -3223,22 +3363,6 @@ const DEVICE_TEMPLATES = {
       return base;
     }
   },
-  jejunostomy: {
-    title:'Jejunostomy (feeding tube)',
-    fields:[
-      {id:'jej_site', label:'Site condition', type:'select', options:['Clean and dry','Red/swollen','Leaking']},
-      {id:'jej_feed', label:'Feed type', type:'select_other', options:['Nutrison Standard','Nutrison Protein Plus','Nutrison Energy','Peptamen','Vital 1.5']},
-      {id:'jej_rate', label:'Rate (ml/hr)', type:'number'},
-      {id:'jej_feedstart', label:'Feed started at', type:'text', placeholder:'e.g. 20:00'},
-    ],
-    build:(f)=>{ const site=f.jej_site||'Clean and dry', feed=f.jej_feed||'[feed]', rate=f.jej_rate||'[X]', feedStart=f.jej_feedstart;
-      const siteMap = {'Clean and dry':'site clean, dry and intact, no leakage or signs of infection', 'Red/swollen':'site red/swollen \u2014 surgical team informed', 'Leaking':'site leaking \u2014 dressing reinforced, surgical team informed'};
-      const feedStartTxt = feedStart ? ` Feed started at ${feedStart}.` : '';
-      return pick([
-        `Jejunostomy feeding tube in situ, ${siteMap[site]||siteMap['Clean and dry']}. Feeding with ${feed} running at ${rate}ml/hr.${feedStartTxt}`,
-        `Jejunostomy tube remains in situ, ${siteMap[site]||siteMap['Clean and dry']}. ${feed} infusing at ${rate}ml/hr.${feedStartTxt}`
-      ]); }
-  },
   chestdrain: {
     title:'Chest drain',
     fields:[
@@ -3246,7 +3370,7 @@ const DEVICE_TEMPLATES = {
       {id:'cd_comfort', label:'Patient comfort (0-10, 10=severe)', type:'number'},
       {id:'cd_swing', label:'Swinging', type:'select', options:['Yes','No']},
       {id:'cd_bubbling', label:'Bubbling', type:'select', options:['No','Yes']},
-      {id:'cd_drainage_type', label:'Fluid appearance', type:'select_other', options:['Serous (S)','Serosanguinous (SS)','Haemoserous (HS)','Sanguinous/frank blood (B)','Purulent (P)','Chylous (CH)']},
+      {id:'cd_drainage_type', label:'Fluid appearance', type:'select_other', options:['Serous (S) - straw-coloured','Serosanguinous (SS) - pink-tinged','Haemoserous (HS) - red-tinged','Heavily blood-stained (HBS) - dark red','Sanguinous / frank blood (B) - bright red','Purulent (P) - pus','Chylous (CH) - milky','Cloudy / turbid']},
       {id:'cd_site_ok', label:'Drain site satisfactory?', type:'select', options:['Yes','No']},
       {id:'cd_emphysema', label:'Surgical emphysema present?', type:'select', options:['No','Yes']},
       {id:'cd_tubing_ok', label:'Tubing connections intact?', type:'select', options:['Yes','No']},
@@ -3263,8 +3387,8 @@ const DEVICE_TEMPLATES = {
       const suction=f.cd_suction, flush=f.cd_flush, vol=f.cd_volume, cumulative=f.cd_cumulative;
 
       let base = pick([
-        `Chest drain in situ (${side}), ${swing==='Yes'?'swinging':'not swinging'}, ${bubble==='Yes'?'bubbling noted':'no bubbling'}. Fluid appearance: ${dtype.toLowerCase()}.`,
-        `Chest drain (${side}) remains in situ, ${swing==='Yes'?'swinging':'not swinging'}, ${bubble==='Yes'?'bubbling present':'not bubbling'}. Draining ${dtype.toLowerCase()} fluid.`
+        `Chest drain in situ (${side}), ${swing==='Yes'?'swinging':'not swinging'}, ${bubble==='Yes'?'bubbling noted':'no bubbling'}. Fluid appearance: ${dtype}.`,
+        `Chest drain (${side}) remains in situ, ${swing==='Yes'?'swinging':'not swinging'}, ${bubble==='Yes'?'bubbling present':'not bubbling'}. Fluid draining: ${dtype}.`
       ]);
       if(comfort!=='' && comfort!==undefined) base += ` Patient comfort ${comfort}/10.`;
 
@@ -3935,7 +4059,7 @@ function renderDeviceSections(){
         if(t.ribPathway && f.id==='rib_step') extraAttr = ` onchange="toggleRibReferralSlip()"`;
         if(t.ribScoreCalc && (f.id==='rib_breaks' || f.id==='rib_sides' || f.id==='rib_age_band')) extraAttr = ` oninput="updateRibScore()" onchange="updateRibScore()"`;
         if(f.type==='select_other'){
-          const extraCall = (t.ngFeedingCheck && f.id==='ng_reason') ? '; toggleNGFeedingChecklist()' : '';
+          const extraCall = (t.ngFeedingCheck && f.id==='ng_reason') ? '; toggleNGFeedingChecklist()' : (f.id==='cd_drainage_type' ? '; updateChestDrainHint()' : '');
           return `<div><label class="field">${f.label}</label><select id="${f.id}" onchange="toggleOtherField('${f.id}')${extraCall}">${f.options.map(o=>`<option value="${o}">${o}</option>`).join('')}<option value="Other (specify)">Other (specify)</option></select><input type="text" id="${f.id}_other" placeholder="specify..." style="display:none; margin-top:4px;"></div>`;
         }
         if(f.type==='select'){
@@ -3944,6 +4068,9 @@ function renderDeviceSections(){
         return `<div><label class="field">${f.label}</label><input type="${f.type}" id="${f.id}" placeholder="${f.placeholder||''}"${extraAttr}></div>`;
       }).join('');
       card.innerHTML = `<h2>${t.title}</h2><div class="row">${fieldsHtml}</div>`;
+      if(devId==='chestdrain'){
+        card.innerHTML += `<div class="hint" id="cdFluidHint" style="display:none; color:var(--danger); font-weight:700; margin-top:6px;">Dark red / frank blood in the chest drain - check the patient and observations, and consider escalating to the surgical SHO (urgent if the output is rising quickly).</div>`;
+      }
       if(devId==='stoma'){
         card.innerHTML += `<div class="reveal" id="stomaLaxativeReveal"><label class="field">Laxative given?</label><select id="stoma_laxative_given"><option value="Yes">Yes</option><option value="No">No</option></select></div>
         <div class="reveal" id="stomaStoolSampleReveal"><label class="field">Stool sample sent?</label><select id="stoma_stool_sample_sent"><option value="Yes">Yes</option><option value="No">No</option></select></div>`;
@@ -4052,12 +4179,12 @@ function renderDeviceSections(){
           </div>
         </div>`;
       }
-      if(t.pegCare){
-        const cHtml = PEG_CONCERNS.map((c,i)=>`<div class="opt"><input type="checkbox" id="peg_concern_${i}"><label>${c.t}</label></div>`).join('');
-        const careHtml = PEG_CARE.map((c,i)=>`<div class="opt"><input type="checkbox" id="peg_care_${i}"><label>${c}</label></div>`).join('');
+      if(t.entCare){
+        const cHtml = ENT_CONCERNS.map((c,i)=>`<div class="opt"><input type="checkbox" id="ent_concern_${i}"><label>${c.t}</label></div>`).join('');
+        const careHtml = ENT_CARE.map((c,i)=>`<div class="opt"><input type="checkbox" id="ent_care_${i}"><label>${c}</label></div>`).join('');
         card.innerHTML += `<div class="hint" style="margin-top:8px; font-weight:600;">Concerns (tick only if they happened):</div>${cHtml}
           <div class="hint" style="margin-top:8px; font-weight:600;">Care provided (optional - tick only what was done):</div>${careHtml}
-          <input type="text" id="peg_care_other" placeholder="other care (optional)" style="margin-top:6px;">`;
+          <input type="text" id="ent_care_other" placeholder="other care (optional)" style="margin-top:6px;">`;
       }
       if(t.hdAccess){
         const cHtml = HD_CONCERNS.map((c,i)=>`<div class="opt"><input type="checkbox" id="hd_concern_${i}"><label>${c.t}</label></div>`).join('');
@@ -4426,25 +4553,14 @@ function buildNoteText(){
   }
 
   lines.push('A:');
-  const aMap = {patent:['A_patent','A_fullsentence'], secretions:['A_secretions'], snoring:['A_snoring']};
-  const aStatus = getVal('a_status');
-  if(aStatus==='Other (specify)'){
-    lines.push(`Airway concern: ${getVal('a_status_other')||'[describe]'}`);
-  } else {
-    (aMap[aStatus]||aMap.patent).forEach(key=>lines.push(pick(STATIC_PHRASES[key])));
-  }
+  if(document.getElementById('A_normal_chk').checked) ['A_patent','A_fullsentence'].forEach(key=>lines.push(pick(STATIC_PHRASES[key])));
+  buildSFLines('A').forEach(t=>lines.push(t));
   lines.push('');
 
   lines.push('B:');
   collect('B').forEach(t=>lines.push(t));
-  const bMap = {clear:['B_chest_clear','B_no_distress'], chesty:['B_chesty'], wheeze:['B_wheeze'], crackles:['B_crackles'], reduced:['B_reduced_entry'], stridor:['B_stridor']};
-  const bSounds = getVal('b_sounds');
-  if(bSounds==='Other (specify)'){
-    lines.push(`Respiratory concern: ${getVal('b_sounds_other')||'[describe]'}`);
-  } else {
-    (bMap[bSounds]||bMap.clear).forEach(key=>lines.push(pick(STATIC_PHRASES[key])));
-  }
-  if(document.getElementById('B_nebs_chk').checked) lines.push(pick(STATIC_PHRASES.B_nebs));
+  if(document.getElementById('B_normal_chk').checked) ['B_chest_clear','B_no_distress'].forEach(key=>lines.push(pick(STATIC_PHRASES[key])));
+  buildSFLines('B').forEach(t=>lines.push(t));
   if(document.getElementById('B_wean_chk').checked){
     const from=getVal('B_wean_from')||'[higher requirement]', to=getVal('B_wean_to')||'[lower requirement]';
     lines.push(pick([`Oxygen weaned from ${from} to ${to} during the shift, tolerating well.`, `Weaned oxygen requirement from ${from} to ${to}; patient tolerating the reduction well.`]));
@@ -4459,7 +4575,7 @@ function buildNoteText(){
 
   lines.push('C:');
   collect('C').forEach(t=>lines.push(t));
-  if(document.getElementById('C_other_chk').checked) lines.push(`Circulatory concern: ${getVal('C_other_text')}`);
+  buildSFLines('C').forEach(t=>lines.push(t));
   lines.push('');
 
   lines.push('D:');
@@ -4468,6 +4584,7 @@ function buildNoteText(){
     lines.push(GCS_BASELINE_PHRASES(getVal('D_baseline_text')||'dementia/known cognitive impairment'));
   }
   if(document.getElementById('D_other_chk').checked) lines.push(`Neurological concern (new/acute): ${getVal('D_other_text')}`);
+  buildSFLines('D').forEach(t=>lines.push(t));
 
   if(document.getElementById('D_pupils_chk').checked){
   const pLSize=getVal('D_pupil_L_size'), pRSize=getVal('D_pupil_R_size'), pLReact=getVal('D_pupil_L_react'), pRReact=getVal('D_pupil_R_react');
@@ -4511,6 +4628,7 @@ function buildNoteText(){
 
   lines.push('E:');
   collect('E').forEach(t=>lines.push(t));
+  buildSFLines('E').forEach(t=>lines.push(t));
   if(document.getElementById('E_pu_chk').checked) lines.push(`Pressure ulcer: ${getVal('E_pu_text')}`);
   if(document.getElementById('E_tedsremoved_chk').checked){
     const reason=getVal('E_tedsremoved_reason')||'[reason]';
