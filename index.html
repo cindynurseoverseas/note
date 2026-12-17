@@ -357,19 +357,53 @@
     <div class="opt" style="margin-top:6px;"><input type="checkbox" id="v_map_include" onchange="oaSig=null; renderOA();"><label>Include MAP in the note (worked out from BP if the MAP box is left blank; target 65 mmHg or above)</label></div>
     <div class="hint" id="mapHint" style="display:none; font-weight:600;"></div>
     <div class="reveal" id="painMgmtPanel">
-      <div class="hint">Pain relief given (tick all that apply):</div>
-      <div class="opt"><input type="checkbox" id="pain_paracetamol_po"><label>Paracetamol PO</label></div>
-      <div class="opt"><input type="checkbox" id="pain_paracetamol_iv"><label>Paracetamol IV</label></div>
-      <div class="opt"><input type="checkbox" id="pain_nsaid"><label>NSAID (e.g. Ibuprofen/Diclofenac)</label></div>
-      <div class="opt"><input type="checkbox" id="pain_cocodamol"><label>Co-codamol</label></div>
-      <div class="opt"><input type="checkbox" id="pain_codeine"><label>Codeine</label></div>
-      <div class="opt"><input type="checkbox" id="pain_tramadol"><label>Tramadol</label></div>
-      <div class="opt"><input type="checkbox" id="pain_morphine_po"><label>PRN Morphine (oral)</label></div>
-      <div class="opt"><input type="checkbox" id="pain_morphine_iv"><label>PRN Morphine (IV)</label></div>
-      <div class="opt"><input type="checkbox" id="pain_oxycodone_po"><label>PRN Oxycodone (oral)</label></div>
-      <div class="opt"><input type="checkbox" id="pain_oxycodone_iv"><label>PRN Oxycodone (IV)</label></div>
-      <div class="opt"><input type="checkbox" id="pain_other_chk" onchange="toggleShow('pain_other_chk','pain_other_reveal')"><label>Other</label></div>
-      <div class="reveal" id="pain_other_reveal"><input type="text" id="pain_other_text" placeholder="specify"></div>
+      <div class="hint" style="font-weight:700; color:var(--primary);">Pain assessment</div>
+      <div class="row2"><div><label class="field">Assessment type</label><select id="pain_mode" onchange="painModeChanged()"><option value="adult">Adult pain score 0&ndash;10 (patient can self-report)</option><option value="abbey">Abbey Pain Scale (cannot verbalise, e.g. dementia)</option></select></div></div>
+      <div id="pain_adult_box">
+        <div class="row2"><div><label class="field">Pain score at rest (0&ndash;10)</label><select id="pain_score_rest" onchange="painScoreChanged()"><option value="">&mdash;</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+          <div><label class="field">Pain score on movement / deep breath (0&ndash;10)</label><select id="pain_score_move" onchange="painScoreChanged()"><option value="">&mdash;</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div></div>
+        <div class="row2"><div><label class="field">EPR pain score (0&ndash;3)</label><select id="pain_score_epr" onchange="painScoreChanged()"><option value="">&mdash;</option><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+          <div><label class="field">Duration</label><select id="pain_dur"><option value="">&mdash;</option><option>Persistent</option><option>Episodic</option><option>Recurrent</option><option>Breakthrough</option></select></div></div>
+        <div class="row2"><div><label class="field">Pain type</label><select id="pain_type"><option value="">&mdash;</option><option>Acute pain (new pain)</option><option>Chronic pain (pain for over 3 months)</option></select></div>
+          <div><label class="field">Frequency</label><select id="pain_freq"><option value="">&mdash;</option><option>Never</option><option>Some of the days</option><option>About half of the days</option><option>Most of the days</option><option>Everyday</option></select></div></div>
+        <label class="field">Location</label><input type="text" id="pain_loc" placeholder="e.g. abdomen, around wound">
+        <div class="hint">Characteristics:</div><div class="nvgrid"><label><input type="checkbox" class="painChar" value="Aching" onchange="updatePainHint()">Aching</label><label><input type="checkbox" class="painChar" value="Throbbing" onchange="updatePainHint()">Throbbing</label><label><input type="checkbox" class="painChar" value="Cramping" onchange="updatePainHint()">Cramping</label><label><input type="checkbox" class="painChar" value="Burning" onchange="updatePainHint()">Burning</label><label><input type="checkbox" class="painChar" value="Sharp" onchange="updatePainHint()">Sharp</label><label><input type="checkbox" class="painChar" value="Stabbing" onchange="updatePainHint()">Stabbing</label><label><input type="checkbox" class="painChar" value="Unable to describe" onchange="updatePainHint()">Unable to describe</label></div>
+        <div class="hint">Aggravating factors:</div><div class="nvgrid"><label><input type="checkbox" class="painAgg" value="Movement" onchange="updatePainHint()">Movement</label><label><input type="checkbox" class="painAgg" value="Breathing" onchange="updatePainHint()">Breathing</label><label><input type="checkbox" class="painAgg" value="Eating" onchange="updatePainHint()">Eating</label><label><input type="checkbox" class="painAgg" value="Non-eating" onchange="updatePainHint()">Non-eating</label><label><input type="checkbox" class="painAgg" value="Cold temperature" onchange="updatePainHint()">Cold temperature</label><label><input type="checkbox" class="painAgg" value="Hot temperature" onchange="updatePainHint()">Hot temperature</label></div>
+        <input type="text" id="pain_agg_other" placeholder="Others (specify)" oninput="updatePainHint()">
+        <div class="hint">Alleviating factors:</div><div class="nvgrid"><label><input type="checkbox" class="painAll" value="Rest" onchange="updatePainHint()">Rest</label><label><input type="checkbox" class="painAll" value="Oxygen support" onchange="updatePainHint()">Oxygen support</label><label><input type="checkbox" class="painAll" value="Food" onchange="updatePainHint()">Food</label><label><input type="checkbox" class="painAll" value="Cold / hot application" onchange="updatePainHint()">Cold / hot application</label><label><input type="checkbox" class="painAll" value="Exercise" onchange="updatePainHint()">Exercise</label><label><input type="checkbox" class="painAll" value="Music" onchange="updatePainHint()">Music</label><label><input type="checkbox" class="painAll" value="Immobilization" onchange="updatePainHint()">Immobilization</label><label><input type="checkbox" class="painAll" value="Massage" onchange="updatePainHint()">Massage</label><label><input type="checkbox" class="painAll" value="Repositioning" onchange="updatePainHint()">Repositioning</label><label><input type="checkbox" class="painAll" value="Play therapy" onchange="updatePainHint()">Play therapy</label></div>
+        <input type="text" id="pain_all_other" placeholder="Others (specify)" oninput="updatePainHint()">
+        <div class="row2"><div><label class="field">Doctor informed</label><select id="pain_doc"><option value="">&mdash;</option><option>Yes</option><option>No</option><option>Not applicable</option></select></div>
+          <div><label class="field">Intervention initiated</label><select id="pain_int"><option value="">&mdash;</option><option>Yes</option><option>No</option><option>Not applicable</option></select></div></div>
+      </div>
+      <div id="pain_abbey_box" style="display:none;">
+        <div class="hint">Score each item (Abbey Pain Scale &mdash; EPR wording):</div>
+        <div class="row2" style="grid-template-columns:1fr;"><div><label class="field">Vocalisation</label><select id="abbey_voc" onchange="updatePainHint()"><option value="">&mdash;</option><option value="0">0 = None or normal communication</option><option value="1">1 = Occasional moan / groan</option><option value="2">2 = Low level speech with a negative or disapproving quality</option><option value="3">3 = Repeatedly crying out loud, moaning or crying</option></select></div><div><label class="field">Facial expression</label><select id="abbey_face" onchange="updatePainHint()"><option value="">&mdash;</option><option value="0">0 = Smiling, relaxed</option><option value="1">1 = Looking tense</option><option value="2">2 = Sad, frowning</option><option value="3">3 = Grimacing and looks frightened</option></select></div><div><label class="field">Change to body language</label><select id="abbey_body" onchange="updatePainHint()"><option value="">&mdash;</option><option value="0">0 = None</option><option value="1">1 = Tense, fidgeting</option><option value="2">2 = Guarding part of the body</option><option value="3">3 = Withdrawn, rigid, fists clenched, knees pulled up</option></select></div><div><label class="field">Behavioural change</label><select id="abbey_beh" onchange="updatePainHint()"><option value="">&mdash;</option><option value="0">0 = None</option><option value="1">1 = Increased confusion</option><option value="2">2 = Refuses to eat, alterations in usual pattern</option><option value="3">3 = Pulling or pushing away, striking out</option></select></div><div><label class="field">Physical changes</label><select id="abbey_phys" onchange="updatePainHint()"><option value="">&mdash;</option><option value="0">0 = None</option><option value="1">1 = Skin tears</option><option value="2">2 = Pressure sores, arthritis</option><option value="3">3 = Pre-op trauma and post surgery &lt; day 4</option></select></div><div><label class="field">Physiological change</label><select id="abbey_physio" onchange="updatePainHint()"><option value="">&mdash;</option><option value="0">0 = Normal</option><option value="1">1 = Occasional laboured breaths, increased heart rate</option><option value="2">2 = Hyperventilation, increased heart rate and BP</option><option value="3">3 = Changes in pulse, BP, respiratory rate and perspiring, flushed or pallor</option></select></div><div><label class="field">Pain on movement or physiotherapy</label><select id="abbey_move" onchange="updatePainHint()"><option value="">&mdash;</option><option value="0">0 = None</option><option value="1">1 = Mild</option><option value="2">2 = Moderate</option><option value="3">3 = Severe</option></select></div></div>
+        <div class="hint" id="abbeyTotal" style="font-weight:700;"></div>
+      </div>
+      <div class="hint">Red-flag features (tick any &mdash; inform the surgical team urgently):</div>
+      <div class="nvgrid"><label><input type="checkbox" class="painRed" value="sudden severe or worsening abdominal pain" onchange="updatePainHint()">sudden severe or worsening abdominal pain</label><label><input type="checkbox" class="painRed" value="rigid or distended abdomen" onchange="updatePainHint()">rigid or distended abdomen</label><label><input type="checkbox" class="painRed" value="new chest pain" onchange="updatePainHint()">new chest pain</label><label><input type="checkbox" class="painRed" value="painful swollen calf" onchange="updatePainHint()">painful swollen calf</label><label><input type="checkbox" class="painRed" value="pain out of proportion at wound or limb" onchange="updatePainHint()">pain out of proportion at wound or limb</label><label><input type="checkbox" class="painRed" value="pain with fever, fast HR or low BP" onchange="updatePainHint()">pain with fever, fast HR or low BP</label></div>
+      <div class="nvhint" id="painHint"></div>
+      <div class="hint" style="font-weight:700; color:var(--primary); margin-top:8px;">Analgesia</div>
+      <div class="hint">Analgesia given (add one line per drug):</div>
+      <div id="paDrugRows"></div>
+      <div style="margin-top:6px;">
+        <button type="button" class="reword" style="padding:5px 11px; font-size:0.76rem;" onclick="addPADrug()">+ Add analgesia</button>
+        <button type="button" class="reword" style="padding:5px 11px; font-size:0.76rem;" onclick="removePADrug()">&minus; Remove last</button>
+      </div>
+      <div class="hint" style="margin-top:8px;">Checks (tick what was done):</div>
+      <div class="nvgrid">
+        <label><input type="checkbox" class="painSafe" data-n="allergies, renal function and previous doses checked before administration" onchange="updatePainHint()">Allergies, renal function, last dose and 24-hour total checked before giving</label>
+        <label><input type="checkbox" class="painSafe" data-n="controlled drug checked with a second nurse and signed in the CD register" onchange="updatePainHint()">Controlled drug checked with second nurse and signed in CD register</label>
+        <label><input type="checkbox" class="painSafe" data-n="patient advised to ring for further analgesia if pain returns or worsens" onchange="updatePainHint()">Patient told to ring for more analgesia if pain returns or worsens</label>
+      </div>
+      <label class="field">Analgesia not given / held (optional)</label><input type="text" id="pain_not_given" placeholder="e.g. patient declined; not yet due; drowsy so opioid held" oninput="updatePainHint()">
+      <div class="hint" style="font-weight:700; color:var(--primary); margin-top:8px;">Reassessment after analgesia (30 min IV / 1 hour oral)</div>
+      <div class="row2"><div><label class="field">Time reassessed</label><input type="text" id="pain_time_re" placeholder="e.g. 02:30"></div>
+        <div><label class="field">Pain score now (0&ndash;10 or Abbey total)</label><input type="text" id="pain_score_after" oninput="updatePainHint()" placeholder="e.g. 3"></div></div>
+      <div class="row2"><div><label class="field">Effect</label><select id="pain_effect" onchange="updatePainHint()"><option value="">&mdash;</option><option>pain relieved</option><option>pain partly relieved</option><option>no effect</option></select></div><div></div></div>
+      <div class="hint">Actions / reaction (tick what was done):</div>
+      <div class="nvgrid"><label><input type="checkbox" class="painAct" data-n="position changed and made comfortable" onchange="updatePainHint()">Position changed / made comfortable</label><label><input type="checkbox" class="painAct" data-n="wound/abdomen supported with a pillow for moving and coughing" onchange="updatePainHint()">Wound or abdomen supported with a pillow for moving / coughing</label><label><input type="checkbox" class="painAct" data-n="comfort measures, reassurance and distraction used" onchange="updatePainHint()">Heat pack / comfort measures, reassurance or distraction</label><label><input type="checkbox" class="painAct" data-n="bladder and bowels checked as possible causes" onchange="updatePainHint()">Bladder and bowels checked as a cause (retention / constipation)</label><label><input type="checkbox" class="painAct" data-n="observations and NEWS2 repeated" onchange="updatePainHint()">Obs and NEWS2 repeated</label><label><input type="checkbox" class="painAct" data-n="sedation score and respiratory rate checked after opioid" onchange="updatePainHint()">Sedation score and RR checked (opioid given)</label><label><input type="checkbox" class="painAct" data-n="antiemetic offered" onchange="updatePainHint()">Antiemetic offered</label><label><input type="checkbox" class="painAct" data-n="laxative given/prescribed with opioid" onchange="updatePainHint()">Laxative prescribed / given with opioid</label><label><input type="checkbox" class="painAct" data-n="PCA/epidural checked (site, pump, block level)" onchange="updatePainHint()">PCA / epidural checked (site, pump, block level)</label><label><input type="checkbox" class="painAct" data-n="surgical doctor informed" onchange="updatePainHint()">Surgical doctor informed</label><label><input type="checkbox" class="painAct" data-n="acute pain team referral made" onchange="updatePainHint()">Acute pain team referral made</label><label><input type="checkbox" class="painAct" data-n="analgesia review requested as pain not controlled after two PRN doses" onchange="updatePainHint()">Analgesia review requested (not controlled after 2 PRN doses)</label></div>
+      <label class="field">Other detail (optional)</label><input type="text" id="pain_note" placeholder="e.g. patient reluctant to take opioids, prefers paracetamol first">
     </div>
     <div class="scale2row">
       <label><input type="checkbox" id="spo2Scale2Chk" onchange="renderNEWS2()"> Use SpO2 Scale 2 (confirmed chronic hypercapnic resp failure, e.g. COPD, target SpO2 88&ndash;92%)</label>
@@ -2660,6 +2694,150 @@ function toggleHFNCFieldsEntry(i){
   if(fio2Wrap) fio2Wrap.style.display = (isHFNC||isVent) ? '' : 'none';
   if(tempWrap) tempWrap.style.display = isHFNC ? '' : 'none';
 }
+
+// ---- Pain assessment (adult 0-10 / Abbey) ----
+const PAIN_ABBEY = [["voc", "Vocalisation", ["None or normal communication", "Occasional moan / groan", "Low level speech with a negative or disapproving quality", "Repeatedly crying out loud, moaning or crying"]], ["face", "Facial expression", ["Smiling, relaxed", "Looking tense", "Sad, frowning", "Grimacing and looks frightened"]], ["body", "Change to body language", ["None", "Tense, fidgeting", "Guarding part of the body", "Withdrawn, rigid, fists clenched, knees pulled up"]], ["beh", "Behavioural change", ["None", "Increased confusion", "Refuses to eat, alterations in usual pattern", "Pulling or pushing away, striking out"]], ["phys", "Physical changes", ["None", "Skin tears", "Pressure sores, arthritis", "Pre-op trauma and post surgery < day 4"]], ["physio", "Physiological change", ["Normal", "Occasional laboured breaths, increased heart rate", "Hyperventilation, increased heart rate and BP", "Changes in pulse, BP, respiratory rate and perspiring, flushed or pallor"]], ["move", "Pain on movement or physiotherapy", ["None", "Mild", "Moderate", "Severe"]]];
+function painModeChanged(){
+  const ab = getVal('pain_mode')==='abbey';
+  document.getElementById('pain_adult_box').style.display = ab ? 'none' : '';
+  document.getElementById('pain_abbey_box').style.display = ab ? '' : 'none';
+  updatePainHint();
+}
+function painScoreChanged(){
+  const r=parseFloat(getVal('pain_score_rest')), m=parseFloat(getVal('pain_score_move'));
+  const mx=Math.max(isNaN(r)?-1:r, isNaN(m)?-1:m);
+  const e3=parseFloat(getVal('pain_score_epr'));
+  const lv10 = mx>=7?3:(mx>=4?2:(mx>=1?1:0)); const lvE = isNaN(e3)?0:e3;
+  const top=Math.max(lv10,lvE);
+  if(top>=1){ const lvl = top>=3?'severe':(top===2?'moderate':'mild'); const sel=document.getElementById('v_pain'); if(sel && sel.value!==lvl){ sel.value=lvl; } }
+  updatePainHint();
+}
+function abbeyResult(){
+  let total=0, n=0; PAIN_ABBEY.forEach(it=>{ const v=getVal('abbey_'+it[0]); if(v!==''){ total+=parseInt(v,10); n++; } });
+  const band = total>=14?'severe':(total>=8?'moderate':(total>=3?'mild':'no pain'));
+  return {total, n, band};
+}
+function updatePainHint(){
+  const box=document.getElementById('painHint'); if(!box) return;
+  const msgs=[]; let red=false;
+  const ab=getVal('pain_mode')==='abbey';
+  if(ab){
+    const r=abbeyResult(), el=document.getElementById('abbeyTotal');
+    el.textContent = r.n ? `Abbey total ${r.total} (${r.n} of ${PAIN_ABBEY.length} items scored) \u2014 ${r.band} (standard Abbey bands: 0\u20132 none, 3\u20137 mild, 8\u201313 moderate, 14+ severe; check your EPR guidance)` : '';
+    if(r.n && r.total>=3){ const lvl=r.band==='no pain'?'mild':r.band; const sel=document.getElementById('v_pain'); if(sel && sel.value!==lvl) sel.value=lvl; }
+    if(r.total>=8) msgs.push('Moderate / severe pain on Abbey scale: give prescribed analgesia, reassess in 30\u201360 minutes and inform the surgical doctor if not settling.');
+  } else {
+    const r=parseFloat(getVal('pain_score_rest')), m=parseFloat(getVal('pain_score_move'));
+    const mx=Math.max(isNaN(r)?-1:r, isNaN(m)?-1:m);
+    if(mx>=7) msgs.push('Severe pain (7 or more): give prescribed analgesia, reassess in 30 min (IV) / 1 hour (oral). If still 7 or more after two PRN doses, inform the surgical doctor and refer to the acute pain team.');
+  }
+  const after=parseFloat(getVal('pain_score_after'));
+  if(getVal('pain_effect')==='no effect' || (!isNaN(after) && after>=7 && !ab)){ red=true; msgs.unshift('Pain not controlled after analgesia: escalate (surgical doctor and acute pain team), and look for a cause before giving more opioid.'); }
+  const redFlags=Array.from(document.querySelectorAll('.painRed:checked')).map(x=>x.value);
+  if(redFlags.length){ red=true; msgs.unshift('\u26a0 Red-flag pain: inform the surgical team urgently, repeat obs / NEWS2 now, keep nil by mouth until reviewed.'); }
+  const prow=paRows(); const opioid=prow.some(r=>r.op);
+  const seenH=new Set(); prow.forEach(r=>{ if(r.h && !seenH.has(r.h)){ seenH.add(r.h); msgs.push(r.h); } });
+  if(prow.filter(r=>r.op && !/patch/i.test(r.raw)).length>=2) msgs.push('More than one opioid given: check the total 24-hour opioid dose and tell the doctor or acute pain team.');
+  if(prow.some(r=>r.op) && prow.some(r=>/Gabapentin|Pregabalin/.test(r.raw))) msgs.push('Opioid plus gabapentinoid: higher risk of drowsiness and slow breathing, monitor closely.');
+  if(opioid) msgs.push('Opioid given: check RR and sedation score afterwards. Hold further doses and inform the doctor if RR 11 or below or drowsy (naloxone as prescribed). Offer laxative and antiemetic.');
+  if(!msgs.length){ box.style.display='none'; return; }
+  box.className='nvhint'+(red?'':' amber'); box.style.display='block';
+  box.innerHTML=msgs.map(x=>`<div style="margin-bottom:4px;">${oaEsc(x)}</div>`).join('');
+}
+function buildPainAssessLines(){
+  const out=[];
+  const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+  const ab=getVal('pain_mode')==='abbey';
+  if(ab){
+    const r=abbeyResult();
+    if(r.n){
+      const items=PAIN_ABBEY.filter(it=>{ const v=getVal('abbey_'+it[0]); return v!=='' && parseInt(v,10)>0; }).map(it=>`${it[1].toLowerCase()} \u2013 ${it[2][parseInt(getVal('abbey_'+it[0]),10)].charAt(0).toLowerCase()+it[2][parseInt(getVal('abbey_'+it[0]),10)].slice(1)}`);
+      out.push(`Patient unable to self-report pain; Abbey Pain Scale total ${r.total} (${r.band})` + (items.length?`: ${items.join('; ')}.`:'; all items scored 0.'));
+    }
+  } else {
+    const rest=getVal('pain_score_rest'), mov=getVal('pain_score_move'), loc=getVal('pain_loc'), dur=getVal('pain_dur'), typ=getVal('pain_type'), freq=getVal('pain_freq');
+    const chars=Array.from(document.querySelectorAll('.painChar:checked')).map(x=>x.value);
+    const agg=Array.from(document.querySelectorAll('.painAgg:checked')).map(x=>x.value.toLowerCase()); if(getVal('pain_agg_other').trim()) agg.push(getVal('pain_agg_other').trim().toLowerCase());
+    const all=Array.from(document.querySelectorAll('.painAll:checked')).map(x=>x.value.toLowerCase()); if(getVal('pain_all_other').trim()) all.push(getVal('pain_all_other').trim().toLowerCase());
+    const sc=[]; if(rest!=='') sc.push(`${rest}/10 at rest`); if(mov!=='') sc.push(`${mov}/10 on movement`); const epr=getVal('pain_score_epr'); if(epr!=='') sc.push(`${epr}/3 on the EPR scale`);
+    const parts=[];
+    if(sc.length) parts.push(`Pain score ${sc.join(', ')}`);
+    const lc=x=>x.toLowerCase();
+    const desc=[typ?lc(typ):'', dur?lc(dur)+' pain':'', loc?`in the ${loc.replace(/^the\s+/i,'')}`:'', chars.length?join(chars.map(lc)):'', freq?(freq==='Never'?'not present on any days':'occurring '+lc(freq)):''].filter(Boolean);
+    if(desc.length) parts.push((sc.length?'described as ':'Pain described as ')+desc.join(', '));
+    if(agg.length) parts.push(`worse with ${join(agg)}`);
+    if(all.length) parts.push(`eased by ${join(all)}`);
+    if(parts.length) out.push(parts.join('; ')+'.');
+  }
+  const red=Array.from(document.querySelectorAll('.painRed:checked')).map(x=>x.value);
+  if(red.length) out.push(`Red-flag features noted: ${join(red)}.`);
+  return out;
+}
+function buildPainReactionLines(){
+  const out=[];
+  const _pr=paRows().filter(r=>r.time), given=_pr.length?_pr[_pr.length-1].time:'', tre=getVal('pain_time_re'), sa=getVal('pain_score_after'), ef=getVal('pain_effect');
+  if(tre||sa||ef){
+    let t=`Reassessed${tre?' at '+tre:''} after analgesia${given?' (given at '+given+')':''}`;
+    const bits=[]; if(sa) bits.push(`pain now ${sa}${getVal('pain_mode')==='abbey'?'':'/10'}`); if(ef) bits.push(ef);
+    out.push(t+(bits.length?': '+bits.join(', '):'')+'.');
+  } else if(given){ out.push(`Analgesia given at ${given}.`); }
+  const acts=Array.from(document.querySelectorAll('.painAct:checked')).map(x=>x.dataset.n);
+  if(getVal('pain_doc')==='Yes' && !acts.includes('surgical doctor informed')) acts.push('surgical doctor informed');
+  if(getVal('pain_int')==='Yes' && !acts.length) acts.push('pain intervention initiated');
+  const note=getVal('pain_note');
+  if(note) acts.push(note.trim().replace(/[.\s]+$/,''));
+  if(acts.length) out.push('Pain actions: '+acts.join('; ')+'.');
+  return out;
+}
+document.querySelectorAll('#painMgmtPanel input[id^="pain_"]').forEach(e=>e.addEventListener('change',updatePainHint));
+
+// ---- Analgesia detail rows ----
+const PA_DRUGS = {"Paracetamol": {"r": ["PO", "IV", "PR"], "d": "e.g. 1 g", "op": 0, "h": "Paracetamol: at least 4 hours between doses and no more than 4 g in 24 hours; reduce the dose if under 50 kg, malnourished or liver impairment."}, "Ibuprofen": {"r": ["PO"], "d": "e.g. 400 mg", "op": 0, "h": "NSAID: check renal function, bleeding risk, GI history, asthma and hydration before giving; avoid if AKI or hypovolaemic."}, "Diclofenac": {"r": ["PO", "PR", "IV"], "d": "e.g. 50 mg", "op": 0, "h": "NSAID: check renal function, bleeding risk, GI history, asthma and hydration before giving; avoid if AKI or hypovolaemic."}, "Naproxen": {"r": ["PO"], "d": "e.g. 500 mg", "op": 0, "h": "NSAID: check renal function, bleeding risk, GI history, asthma and hydration before giving; avoid if AKI or hypovolaemic."}, "Co-codamol": {"r": ["PO"], "d": "e.g. 30/500 x2", "op": 1, "h": ""}, "Codeine phosphate": {"r": ["PO"], "d": "e.g. 30 mg", "op": 1, "h": ""}, "Dihydrocodeine": {"r": ["PO"], "d": "e.g. 30 mg", "op": 1, "h": ""}, "Tramadol": {"r": ["PO", "IV"], "d": "e.g. 50 mg", "op": 1, "h": "Tramadol: can cause nausea, confusion and seizures; use caution with renal impairment and in older patients."}, "Morphine (oral)": {"r": ["PO"], "d": "e.g. 5 mg", "op": 1, "h": ""}, "Morphine (SC / IV / IM)": {"r": ["SC", "IV", "IM"], "d": "e.g. 2.5 mg", "op": 1, "h": ""}, "Oxycodone (oral)": {"r": ["PO"], "d": "e.g. 5 mg", "op": 1, "h": ""}, "Oxycodone (SC / IV)": {"r": ["SC", "IV"], "d": "e.g. 2 mg", "op": 1, "h": ""}, "Fentanyl patch": {"r": ["Transdermal"], "d": "e.g. 12 mcg/h", "op": 1, "h": "Patch: record site and date, rotate sites, avoid heat on the patch, remove the old one."}, "Buprenorphine patch": {"r": ["Transdermal"], "d": "e.g. 5 mcg/h", "op": 1, "h": "Patch: record site and date, rotate sites, avoid heat on the patch, remove the old one."}, "Gabapentin": {"r": ["PO"], "d": "e.g. 300 mg", "op": 0, "h": "Gabapentinoid: causes drowsiness; extra care with opioids (breathing and sedation); reduce dose in renal impairment."}, "Pregabalin": {"r": ["PO"], "d": "e.g. 75 mg", "op": 0, "h": "Gabapentinoid: causes drowsiness; extra care with opioids (breathing and sedation); reduce dose in renal impairment."}, "Lidocaine 5% patch": {"r": ["Topical"], "d": "e.g. 1 patch", "op": 0, "h": ""}, "Entonox": {"r": ["Inhaled"], "d": "e.g. self-administered", "op": 0, "h": ""}, "PCA (morphine)": {"r": ["IV"], "d": "e.g. 1 mg bolus, 5 min lockout", "op": 1, "h": "PCA: check pump settings, number of demands vs doses delivered, sedation score and RR hourly, cannula site; only the patient presses the button."}, "Epidural infusion": {"r": ["Epidural"], "d": "e.g. bupivacaine/fentanyl at 6 ml/h", "op": 0, "h": "Epidural: check site, pump rate, sensory block level, leg power (motor block), BP and sedation; report a rising block or new leg weakness at once."}, "Local anaesthetic wound / rectus sheath catheter": {"r": ["Wound catheter"], "d": "e.g. levobupivacaine at 5 ml/h", "op": 0, "h": "Wound catheter: check site, pump rate and dressing; ask about numbness around the mouth or tingling (toxicity)."}, "Other (specify)": {"r": ["PO", "IV", "SC", "IM", "PR", "Topical", "Other"], "d": "dose", "op": 0, "h": ""}};
+let paN = 0;
+function paRowHtml(n){
+  const d=['<option value="">drug</option>'].concat(Object.keys(PA_DRUGS).map(k=>`<option>${k}</option>`)).join('');
+  const t=['Regular','PRN','Stat','Infusion'].map(x=>`<option>${x}</option>`).join('');
+  return `<div class="nvrow" id="parow_${n}"><div style="flex:2 1 170px;"><label class="field">Analgesia</label><select class="pa-drug" onchange="paDrugChanged(this)">${d}</select><input type="text" class="pa-other" placeholder="specify drug" style="display:none; margin-top:4px;" oninput="updatePainHint()"></div>
+    <div><label class="field">Dose</label><input type="text" class="pa-dose" placeholder="dose" oninput="updatePainHint()"></div>
+    <div><label class="field">Route</label><select class="pa-route" onchange="updatePainHint()"><option value="">route</option></select></div>
+    <div><label class="field">Time</label><input type="text" class="pa-time" placeholder="e.g. 02:00" oninput="updatePainHint()"></div>
+    <div><label class="field">Type</label><select class="pa-type" onchange="updatePainHint()"><option value="">&mdash;</option>${t}</select></div></div>`;
+}
+function addPADrug(){ paN++; document.getElementById('paDrugRows').insertAdjacentHTML('beforeend', paRowHtml(paN)); updatePainHint(); }
+function removePADrug(){ const c=document.getElementById('paDrugRows'); if(c.lastElementChild) c.lastElementChild.remove(); updatePainHint(); }
+function paDrugChanged(sel){
+  const row=sel.closest('.nvrow'), info=PA_DRUGS[sel.value];
+  row.querySelector('.pa-other').style.display = sel.value==='Other (specify)' ? '' : 'none';
+  const r=row.querySelector('.pa-route'); r.innerHTML='<option value="">route</option>'+(info?info.r.map(x=>`<option>${x}</option>`).join(''):''); if(info&&info.r.length===1) r.value=info.r[0];
+  row.querySelector('.pa-dose').placeholder = info?info.d:'dose';
+  const ty=row.querySelector('.pa-type');
+  if(!ty.value && info){ ty.value = /PCA|Epidural|catheter/.test(sel.value)?'Infusion':(info.op && !/patch/i.test(sel.value)?'PRN':'Regular'); }
+  updatePainHint();
+}
+function paRows(){
+  return Array.from(document.querySelectorAll('#paDrugRows .nvrow')).map(r=>{
+    const raw=r.querySelector('.pa-drug').value; if(!raw) return null;
+    let name=raw==='Other (specify)'?(r.querySelector('.pa-other').value.trim()||'analgesia'):raw;
+    const info=PA_DRUGS[raw]||{};
+    return {raw,name,op:!!info.op,h:info.h||'',dose:r.querySelector('.pa-dose').value.trim(),route:r.querySelector('.pa-route').value,time:r.querySelector('.pa-time').value.trim(),type:r.querySelector('.pa-type').value};
+  }).filter(Boolean);
+}
+function buildPainAnalgesiaLines(){
+  const out=[], rows=paRows();
+  if(rows.length){
+    const parts=rows.map(r=>{
+      let t=r.name.replace(/\s*\((oral|SC \/ IV \/ IM|SC \/ IV)\)$/,''); 
+      if(r.dose) t+=' '+r.dose; if(r.route) t+=' '+r.route; if(r.time) t+=' at '+r.time; if(r.type) t+=' ('+(r.type==='PRN'?'PRN':r.type.toLowerCase())+')';
+      return t;
+    });
+    out.push('Analgesia given: '+parts.join('; ')+'.');
+  }
+  const safe=Array.from(document.querySelectorAll('.painSafe:checked')).map(x=>x.dataset.n);
+  if(safe.length) out.push(safe.map((x,i)=>i===0?x.charAt(0).toUpperCase()+x.slice(1):x).join('; ')+'.');
+  const ng=getVal('pain_not_given').trim().replace(/[.\s]+$/,'');
+  if(ng) out.push('Analgesia not given: '+ng+'.');
+  return out;
+}
 function renderPainCheck(){
   const level = getVal('v_pain');
   const panel = document.getElementById('painMgmtPanel');
@@ -3138,7 +3316,7 @@ const ENTERAL_FEEDS = [
   'Nutrison Standard','Nutrison Multi Fibre','Fresubin Original','Fresubin Original Fibre','Osmolite','Jevity',
   'Nutrison Energy','Nutrison Energy Multi Fibre','Fresubin Energy','Fresubin Energy Fibre','Osmolite 1.5','Jevity 1.5','Vital 1.5',
   'Nutrison Protein Plus','Nutrison Protein Plus Multi Fibre','Fresubin HP Energy','Nutrison Protein Intense',
-  'Nutrison Peptisorb','Peptamen','Peptamen HN',
+  'Nutrison Peptisorb','Nutrison Advanced Peptisorb','Peptamen','Peptamen HN',
   'Nutrison Diason Energy HP (diabetes)','Nutrison Concentrated (fluid restricted)','Fresubin 2 kcal','Nutrison Low Sodium','Nutrison Soya (cow\u2019s milk intolerance)','Nutrison MCT (fat malabsorption)'
 ];
 const REFEED_OPTIONS = ['','Low risk','High risk','Not yet assessed'];
@@ -4468,11 +4646,58 @@ function renderDeviceSections(){
           <label class="field">Gentamicin trough level (mg/L)</label>
           <input type="text" id="abx_gent_level" oninput="updateAbxLevel()" placeholder="e.g. 0.8">
           <div class="hint" id="abx_gent_warning"></div>
+          <div class="row2">
+            <div><label class="field">Date / time level taken</label><input type="datetime-local" id="abx_gent_when"></div>
+            <div><label class="field">Last gentamicin dose given</label><input type="datetime-local" id="abx_gent_lastdose"></div>
+          </div>
+          <div class="row2">
+            <div><label class="field">Previous level (mg/L)</label><input type="text" id="abx_gent_prev" placeholder="e.g. 0.6"></div>
+            <div><label class="field">Previous level taken</label><input type="datetime-local" id="abx_gent_prevwhen"></div>
+          </div>
+          <div class="reveal" id="abx_gent_high"><div class="hint" style="color:var(--danger); font-weight:600;">Level above 1mg/L &mdash; actions taken (tick all that apply):</div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="gent_high" data-n="next dose withheld and drug chart annotated"><label>Next dose withheld, drug chart annotated</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="gent_high" data-n="repeat level planned"><label>Repeat level planned (about 12 hours later)</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="gent_high" data-n="surgical SHO informed"><label>Surgical SHO informed</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="gent_high" data-n="pharmacist/microbiology contacted for dose review"><label>Pharmacist / microbiology contacted for dose review</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="gent_high" data-n="U&E/creatinine checked"><label>U&amp;E / creatinine checked</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="gent_high" data-n="urine output and fluid balance monitored"><label>Urine output and fluid balance monitored</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="gent_high" data-n="hydration encouraged and IV fluids reviewed"><label>Hydration encouraged / IV fluids reviewed</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="gent_high" data-n="other nephrotoxic drugs reviewed"><label>Other nephrotoxic drugs reviewed</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="gent_high" data-n="patient asked about tinnitus, hearing loss and dizziness"><label>Asked about tinnitus, hearing loss or dizziness</label></div>
+          <label class="field">Repeat level due</label><input type="datetime-local" id="abx_gent_repeat"></div>
         </div>
         <div class="reveal" id="abx_vanc_wrap">
           <label class="field">Vancomycin pre-dose (trough) level (mg/L)</label>
           <input type="text" id="abx_vanc_level" oninput="updateAbxLevel()" placeholder="e.g. 14">
           <div class="hint" id="abx_vanc_warning"></div>
+          <div class="row2">
+            <div><label class="field">Date / time level taken</label><input type="datetime-local" id="abx_vanc_when"></div>
+            <div><label class="field">Last vancomycin dose given</label><input type="datetime-local" id="abx_vanc_lastdose"></div>
+          </div>
+          <div class="row2">
+            <div><label class="field">Previous level (mg/L)</label><input type="text" id="abx_vanc_prev" placeholder="e.g. 0.6"></div>
+            <div><label class="field">Previous level taken</label><input type="datetime-local" id="abx_vanc_prevwhen"></div>
+          </div>
+          <div class="reveal" id="abx_vanc_high"><div class="hint" style="color:var(--danger); font-weight:600;">Level above 20mg/L &mdash; actions taken:</div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_high" data-n="next dose held pending advice and drug chart annotated"><label>Next dose held pending advice, drug chart annotated</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_high" data-n="sample timing checked (pre-dose)"><label>Sample timing checked (taken pre-dose)</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_high" data-n="repeat level planned"><label>Repeat level planned</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_high" data-n="surgical SHO informed"><label>Surgical SHO informed</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_high" data-n="pharmacist/microbiology contacted for dose review"><label>Pharmacist / microbiology contacted for dose review</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_high" data-n="U&E/creatinine checked"><label>U&amp;E / creatinine checked</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_high" data-n="urine output and fluid balance monitored"><label>Urine output and fluid balance monitored</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_high" data-n="hydration encouraged and IV fluids reviewed"><label>Hydration encouraged / IV fluids reviewed</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_high" data-n="other nephrotoxic drugs reviewed"><label>Other nephrotoxic drugs reviewed</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_high" data-n="patient asked about tinnitus and hearing loss"><label>Asked about tinnitus or hearing loss</label></div></div>
+          <div class="reveal" id="abx_vanc_low"><div class="hint" style="color:var(--danger); font-weight:600;">Level below 10mg/L &mdash; actions taken:</div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_low" data-n="surgical SHO informed to adjust dose"><label>Surgical SHO informed to adjust dose</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_low" data-n="pharmacist contacted for dose review"><label>Pharmacist contacted for dose review</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_low" data-n="sample timing checked (pre-dose)"><label>Sample timing checked (taken pre-dose)</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_low" data-n="dose and infusion times checked on chart"><label>Dose and infusion times checked on chart</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_low" data-n="renal function (U&E) checked"><label>Renal function (U&amp;E) checked</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_low" data-n="repeat level planned"><label>Repeat level planned</label></div>
+          <div class="opt"><input type="checkbox" class="abxAct" data-grp="vanc_low" data-n="clinical response and signs of infection reviewed"><label>Clinical response / signs of infection reviewed</label></div></div>
+          <label class="field">Repeat level due (if planned)</label><input type="datetime-local" id="abx_vanc_repeat">
         </div>`;
     } else if(devId==='electrolyte'){
       const blocks = ELECTROLYTE_ABNORMALITIES.map(a=>{
@@ -4728,6 +4953,9 @@ function updateAbxLevel(){
   if(gentWrap) gentWrap.classList.toggle('show', !!gentTicked);
   if(vancWrap) vancWrap.classList.toggle('show', !!vancTicked);
 
+  const _gl=parseFloat(getVal('abx_gent_level')), _vl=parseFloat(getVal('abx_vanc_level'));
+  const _t=(id,on)=>{const e=document.getElementById(id); if(e) e.classList.toggle('show',!!on);};
+  _t('abx_gent_high', !isNaN(_gl) && _gl>1); _t('abx_vanc_high', !isNaN(_vl) && _vl>20); _t('abx_vanc_low', !isNaN(_vl) && _vl<10);
   const gentLevel = getVal('abx_gent_level');
   const gentWarn = document.getElementById('abx_gent_warning');
   if(gentWarn){
@@ -4767,21 +4995,35 @@ function buildAbxText(){
   if(poDrugs.length) lines.push(pick([`PO ${poDrugs.join(', ')} administered as prescribed, regularly, with no adverse reaction noted.`, `PO ${poDrugs.join(', ')} given as charted, no adverse reaction observed.`]));
   const abxOther = getVal('abx_other_text');
   if(abxOther) lines.push(`${abxOther} also given as prescribed.`);
-  if(ivDrugs.includes('Gentamicin')){
-    const level = getVal('abx_gent_level');
+  const fmtDT=v=>{ const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); return m?`${m[3]}/${m[2]} at ${m[4]}:${m[5]}`:''; };
+  const grpActs=g=>Array.from(document.querySelectorAll(`.abxAct[data-grp="${g}"]:checked`)).map(x=>x.dataset.n);
+  const levelRecord=(name,p,level,state,okTxt,highTxt,grp)=>{
+    const when=fmtDT(getVal(`abx_${p}_when`)), last=fmtDT(getVal(`abx_${p}_lastdose`)), prev=getVal(`abx_${p}_prev`), prevWhen=fmtDT(getVal(`abx_${p}_prevwhen`)), rep=fmtDT(getVal(`abx_${p}_repeat`));
+    const out=[];
     if(level){
-      const v = parseFloat(level);
-      if(v>1) lines.push(`Gentamicin trough level ${level}mg/L \u2014 above 1mg/L; wait 12 hours then recheck level, do not give further dose until level \u22641mg/L.`);
-      else lines.push(`Gentamicin trough level ${level}mg/L, within safe range (\u22641mg/L); next dose can proceed.`);
+      let t=`${name} level ${level}mg/L${when?' taken '+when:''}`;
+      if(prev) t+=`; previous level ${prev}mg/L${prevWhen?' ('+prevWhen+')':''}`;
+      if(last) t+=`; last dose given ${last}`;
+      t += state==='ok' ? `, ${okTxt}` : ` \u2014 ${highTxt}`;
+      out.push(t+'.');
+      if(state!=='ok'){
+        const a=grpActs(grp);
+        if(a.length) out.push('Actions: '+a.join('; ')+(rep?`; repeat level due ${rep}`:'')+'.');
+        else if(rep) out.push(`Repeat level due ${rep}.`);
+      } else if(rep) out.push(`Repeat level due ${rep}.`);
+    } else if(last){
+      out.push(`Last ${name.toLowerCase()} dose given ${last}.`);
     }
+    return out;
+  };
+  if(ivDrugs.includes('Gentamicin')){
+    const level=getVal('abx_gent_level'), v=parseFloat(level);
+    levelRecord('Gentamicin trough','gent',level, v>1?'high':'ok','within safe range (\u22641mg/L); next dose can proceed','above 1mg/L; wait 12 hours then recheck level, no further dose until level \u22641mg/L','gent_high').forEach(x=>lines.push(x));
   }
   if(ivDrugs.includes('Vancomycin')){
-    const level = getVal('abx_vanc_level');
-    if(level){
-      const v = parseFloat(level);
-      if(v<10 || v>20) lines.push(`Vancomycin pre-dose level ${level}mg/L \u2014 outside target range (10-20mg/L); surgical SHO informed to adjust dose.`);
-      else lines.push(`Vancomycin pre-dose level ${level}mg/L, within target range (10-20mg/L).`);
-    }
+    const level=getVal('abx_vanc_level'), v=parseFloat(level);
+    const state = v>20?'high':(v<10?'low':'ok');
+    levelRecord('Vancomycin pre-dose','vanc',level,state,'within target range (10-20mg/L)', v>20?'above target range (10-20mg/L)':'below target range (10-20mg/L)', v>20?'vanc_high':'vanc_low').forEach(x=>lines.push(x));
   }
   return lines;
 }
@@ -5052,19 +5294,9 @@ function buildNoteText(){
   }
   }
   if(getVal('v_pain') && getVal('v_pain')!=='none'){
-    const painMeds = [];
-    if(document.getElementById('pain_paracetamol_po').checked) painMeds.push('Paracetamol PO');
-    if(document.getElementById('pain_paracetamol_iv').checked) painMeds.push('Paracetamol IV');
-    if(document.getElementById('pain_nsaid').checked) painMeds.push('NSAID');
-    if(document.getElementById('pain_cocodamol').checked) painMeds.push('Co-codamol');
-    if(document.getElementById('pain_codeine').checked) painMeds.push('Codeine');
-    if(document.getElementById('pain_tramadol').checked) painMeds.push('Tramadol');
-    if(document.getElementById('pain_morphine_po').checked) painMeds.push('PRN Morphine (oral)');
-    if(document.getElementById('pain_morphine_iv').checked) painMeds.push('PRN Morphine (IV)');
-    if(document.getElementById('pain_oxycodone_po').checked) painMeds.push('PRN Oxycodone (oral)');
-    if(document.getElementById('pain_oxycodone_iv').checked) painMeds.push('PRN Oxycodone (IV)');
-    if(document.getElementById('pain_other_chk').checked && getVal('pain_other_text')) painMeds.push(getVal('pain_other_text'));
-    if(painMeds.length) lines.push(pick([`Analgesia given: ${painMeds.join(', ')}, with effect being monitored.`, `Given ${painMeds.join(', ')} for pain relief.`]));
+    buildPainAssessLines().forEach(t=>lines.push(t));
+    buildPainAnalgesiaLines().forEach(t=>lines.push(t));
+    buildPainReactionLines().forEach(t=>lines.push(t));
   }
   const bmpMain = buildBMProtocolText('main');
   if(bmpMain) lines.push(bmpMain);
