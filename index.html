@@ -10,6 +10,30 @@
     --primary:#0F4A42; --primary-light:#1C7A6C; --primary-dim:#DCEBE7; --border:#D6E2DE;
     --monitor-bg:#081815; --monitor-text:#6EE7B7; --monitor-amber:#F5C15A; --danger:#B4472C; --radius:10px; --accent-2:#1C7A6C;
   }
+
+  .oapanel{border:2px solid var(--primary-light); background:#F3F9F7; border-radius:var(--radius); padding:12px; margin-top:10px; margin-bottom:10px;}
+  .oapanel h3{margin:0 0 4px; font-size:0.88rem; color:var(--primary); text-transform:uppercase; letter-spacing:0.05em;}
+  .oachips{display:flex; flex-wrap:wrap; gap:6px 8px; margin-top:4px;}
+  .oachips label{display:flex; gap:5px; align-items:center; font-size:0.8rem; border:1px solid var(--border); background:#fff; border-radius:999px; padding:3px 10px; cursor:pointer;}
+  .oachips label.auto{background:var(--primary-dim); border-color:var(--primary-light); cursor:default;}
+  .oacard{border:1px solid var(--border); border-left:5px solid #D99A1E; border-radius:8px; padding:9px 11px; margin-top:9px; background:#fff;}
+  .oacard.urgent{border-left-color:var(--danger);}
+  .oahead{display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:0.9rem;}
+  .oahead .oadesc{font-family:"Courier New",ui-monospace,monospace; font-size:0.8rem; color:var(--ink-soft);}
+  .oahead .sfx{margin-left:auto; border:1px solid var(--border); background:var(--surface); border-radius:6px; padding:2px 9px; cursor:pointer; color:var(--danger); font-weight:700;}
+  .oahint{font-size:0.76rem; color:var(--ink-soft); margin:4px 0 2px;}
+  .oaacts{display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:6px;}
+  .oaacts label{font-size:0.82rem; display:flex; gap:5px; align-items:flex-start; flex:1 1 280px;}
+  .oabolus{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; align-items:flex-end;}
+  .oabolus > div{flex:1 1 130px;}
+  .oabolus select, .oacard input[type=text], .oacard select{padding:6px 6px; font-size:0.82rem;}
+  .nvgrid{display:flex; flex-wrap:wrap; gap:4px 16px; margin:4px 0 8px;}
+  .nvgrid label{font-size:0.84rem; display:flex; gap:5px; align-items:flex-start; flex:1 1 240px;}
+  .nvrow{display:flex; gap:6px; flex-wrap:wrap; align-items:flex-end; border:1px solid var(--border); border-left:4px solid var(--primary-light); border-radius:8px; padding:8px; margin-top:6px; background:var(--surface-alt);}
+  .nvrow > div{flex:1 1 110px;}
+  .nvrow select, .nvrow input{padding:6px 5px; font-size:0.82rem;}
+  .nvhint{display:none; border:2px solid var(--danger); background:#FDF1EE; border-radius:8px; padding:8px 10px; margin:8px 0; font-size:0.82rem; color:var(--danger); font-weight:600;}
+  .nvhint.amber{border-color:#D99A1E; background:#FFF8E6; color:#7A5300;}
   .sfrow{border:1px solid var(--border); border-left:4px solid var(--primary-light); border-radius:8px; padding:8px 10px; margin-top:8px; background:var(--surface-alt);}
   .sfrow .sfhead{display:flex; gap:6px; align-items:flex-end; flex-wrap:wrap;}
   .sfrow .sfhead > div{flex:1 1 90px; min-width:84px;}
@@ -289,11 +313,12 @@
         </select>
       </div>
       <div class="vital"><label>Flow L/min</label><input type="number" id="v_flow" placeholder="—"></div>
-      <div class="vital" id="v_hfnc_fio2_wrap" style="display:none;"><label>HFNC FiO2 %</label><input type="number" id="v_hfnc_fio2" placeholder="e.g. 40"></div>
+      <div class="vital" id="v_hfnc_fio2_wrap" style="display:none;"><label>FiO2 %</label><input type="number" id="v_hfnc_fio2" list="venturiFio2" placeholder="e.g. 40"><datalist id="venturiFio2"><option value="24"><option value="28"><option value="31"><option value="35"><option value="40"><option value="60"></datalist></div>
       <div class="vital" id="v_hfnc_temp_wrap" style="display:none;"><label>HFNC Temp &deg;C</label><input type="number" id="v_hfnc_temp" placeholder="e.g. 34"></div>
       <div class="vital"><label>HR bpm</label><input type="number" id="v_hr" placeholder="—" oninput="renderNEWS2()"></div>
       <div class="vital"><label>BP systolic</label><input type="number" id="v_bp_sys" placeholder="—" oninput="renderNEWS2()"></div>
-      <div class="vital"><label>BP diastolic</label><input type="number" id="v_bp_dia" placeholder="—"></div>
+      <div class="vital"><label>BP diastolic</label><input type="number" id="v_bp_dia" placeholder="—" oninput="renderNEWS2()"></div>
+      <div class="vital"><label>MAP mmHg (optional)</label><input type="number" id="v_map" placeholder="auto" oninput="renderNEWS2()"></div>
       <div class="vital"><label>Temp &deg;C</label><input type="number" step="0.1" id="v_temp" placeholder="—" oninput="renderNEWS2()"></div>
       <div class="vital"><label>Eye (E)</label><select id="v_gcs_e" onchange="updateGCSTotal()">
         <option value="4">4 - Spontaneous</option>
@@ -329,6 +354,8 @@
       </div>
       <div class="vital"><label>BM mmol/L</label><input type="number" step="0.1" id="v_bm" placeholder="—" oninput="renderBMCheck()"></div>
     </div>
+    <div class="opt" style="margin-top:6px;"><input type="checkbox" id="v_map_include" onchange="oaSig=null; renderOA();"><label>Include MAP in the note (worked out from BP if the MAP box is left blank; target 65 mmHg or above)</label></div>
+    <div class="hint" id="mapHint" style="display:none; font-weight:600;"></div>
     <div class="reveal" id="painMgmtPanel">
       <div class="hint">Pain relief given (tick all that apply):</div>
       <div class="opt"><input type="checkbox" id="pain_paracetamol_po"><label>Paracetamol PO</label></div>
@@ -409,6 +436,18 @@
         </div>
       </div>
       <div class="opt"><input type="checkbox" id="sepsisManualChk" onchange="renderNEWS2()"><label>Suspected sepsis/infection (show this checklist even if NEWS2 is currently low)</label></div>
+    </div>
+
+    <div class="oapanel" id="obsActionPanel">
+      <h3>Abnormal obs &mdash; actions taken / plan</h3>
+      <div class="hint">When an observation is outside normal range, the matching concern appears here with common nursing actions &mdash; tick only what was actually done. Fluids and drugs are always &ldquo;as prescribed&rdquo;.</div>
+      <div id="oaList"></div>
+      <div style="margin-top:8px;"><label class="field">Tick any concerns to show (several allowed &mdash; ones from the obs above are ticked automatically)</label>
+        <div id="oaChips" class="oachips"></div></div>
+      <div class="row2" style="margin-top:8px;">
+        <div><label class="field">Escalated to / reviewed by</label><input type="text" id="oa_esc" list="oaRoles" placeholder="e.g. Surgical SHO Dr X, 14:10"><datalist id="oaRoles"><option value="Surgical SHO"><option value="Surgical registrar"><option value="Nurse in charge"><option value="Critical care outreach"><option value="Acute pain team"><option value="On-call medical team"></datalist></div>
+        <div><label class="field">Medical plan / instructions</label><input type="text" id="oa_plan" placeholder="e.g. 500ml Hartmann's stat, repeat bloods, review in 1 hour"></div>
+      </div>
     </div>
 
     <div class="hint" style="margin-top:10px;">If NEWS2 is recorded more than once this shift (e.g. routine 4-hourly obs), log each additional one here:</div>
@@ -653,6 +692,36 @@
 
       <div class="opt"><input type="checkbox" id="fluidORS_chk" onchange="toggleShow('fluidORS_chk','fluidORS_reveal')"><label>Oral rehydration/electrolyte solution given</label></div>
       <div class="reveal" id="fluidORS_reveal"><input type="text" id="fluidORS_text" placeholder="e.g. St Mark's solution 1L, encouraged hourly for high stoma output"></div>
+    </div>
+    <!-- NAUSEA & VOMITING -->
+    <div class="card" id="nvCard">
+      <h2>Nausea &amp; Vomiting <span class="tag">antiemetics</span></h2>
+      <div class="opt"><input type="checkbox" id="nv_chk" onchange="toggleShow('nv_chk','nv_reveal'); updateNVHint();"><label>Patient nauseated / vomiting this shift</label></div>
+      <div class="reveal" id="nv_reveal">
+        <div class="row2">
+          <div><label class="field">Symptom</label><select id="nv_symptom" onchange="updateNVHint()"><option value="vomiting">Vomiting</option><option value="nausea">Nausea only</option><option value="both">Nausea and vomiting</option><option value="retching">Retching (dry heaving)</option></select></div>
+          <div><label class="field">How often</label><select id="nv_freq" onchange="updateNVHint()"><option value="">&mdash;</option><option>once</option><option>twice</option><option>3 times</option><option>several times</option><option>persistently / ongoing</option></select></div>
+        </div>
+        <div class="row2">
+          <div><label class="field">Amount (each episode)</label><select id="nv_amount"><option value="">&mdash;</option><option>small amount</option><option>moderate amount</option><option>large volume</option></select></div>
+          <div><label class="field">Likely cause (if known)</label><select id="nv_cause" onchange="toggleOtherField('nv_cause'); updateNVHint();"><option value="">&mdash;</option><option>post-operative / anaesthetic related</option><option>opioid-related</option><option>medication-related</option><option>suspected ileus / bowel obstruction</option><option>constipation</option><option>pain</option><option>infection / gastroenteritis</option><option>starting to eat/drink after fasting</option><option>cause unclear, for medical review</option><option value="Other (specify)">Other (specify)</option></select><input type="text" id="nv_cause_other" placeholder="specify..." style="display:none; margin-top:4px;"></div>
+        </div>
+        <div class="hint">Vomit contents (tick all that apply):</div>
+        <div class="nvgrid"><label><input type="checkbox" class="nvContent" data-label="clear/watery" data-red="0" onchange="updateNVHint()">Clear / watery</label><label><input type="checkbox" class="nvContent" data-label="food/gastric contents" data-red="0" onchange="updateNVHint()">Food / gastric contents</label><label><input type="checkbox" class="nvContent" data-label="bile-stained" data-red="1" onchange="updateNVHint()">Bile-stained (green / yellow)</label><label><input type="checkbox" class="nvContent" data-label="coffee-ground" data-red="2" onchange="updateNVHint()">Coffee-ground &#9888;</label><label><input type="checkbox" class="nvContent" data-label="fresh blood" data-red="2" onchange="updateNVHint()">Fresh blood &#9888;</label><label><input type="checkbox" class="nvContent" data-label="faeculent" data-red="2" onchange="updateNVHint()">Faeculent (foul-smelling, brown) &#9888;</label><label><input type="checkbox" class="nvContent" data-label="mucus/saliva" data-red="0" onchange="updateNVHint()">Mucus / saliva</label></div>
+        <div class="hint">Associated findings:</div>
+        <div class="nvgrid"><label><input type="checkbox" class="nvAssoc" value="abdominal pain" data-red="0" onchange="updateNVHint()">Abdominal pain</label><label><input type="checkbox" class="nvAssoc" value="abdominal distension" data-red="1" onchange="updateNVHint()">Abdominal distension</label><label><input type="checkbox" class="nvAssoc" value="not passing flatus" data-red="1" onchange="updateNVHint()">Not passing flatus</label><label><input type="checkbox" class="nvAssoc" value="bowels not opened" data-red="0" onchange="updateNVHint()">Bowels not opened</label><label><input type="checkbox" class="nvAssoc" value="pain not well controlled" data-red="0" onchange="updateNVHint()">Pain not well controlled</label><label><input type="checkbox" class="nvAssoc" value="dizziness / light-headedness" data-red="0" onchange="updateNVHint()">Dizzy / light-headed</label><label><input type="checkbox" class="nvAssoc" value="headache" data-red="0" onchange="updateNVHint()">Headache</label><label><input type="checkbox" class="nvAssoc" value="new confusion" data-red="0" onchange="updateNVHint()">New confusion</label></div>
+        <div class="nvhint" id="nvHint"></div>
+        <div class="hint">Care given / actions (tick what was done):</div>
+        <div class="nvgrid"><label><input type="checkbox" class="nvAct" data-n="sat upright with head elevated, emesis bowl and mouth care provided">Sat upright / head elevated; emesis bowl and mouth care given</label><label><input type="checkbox" class="nvAct" data-n="vomit volume measured and recorded on the fluid balance chart">Vomit volume measured and charted on fluid balance</label><label><input type="checkbox" class="nvAct" data-n="observations and NEWS2 checked">Obs / NEWS2 checked</label><label><input type="checkbox" class="nvAct" data-n="abdomen assessed for distension, tenderness and bowel sounds">Abdomen assessed (distension, tenderness, bowel sounds)</label><label><input type="checkbox" class="nvAct" data-n="aspiration risk considered and patient positioned safely">Aspiration risk considered; positioned safely</label><label><input type="checkbox" class="nvAct" data-n="oral intake held (nil by mouth) pending review">Oral intake held / nil by mouth pending review</label><label><input type="checkbox" class="nvAct" data-n="oral fluids and diet reintroduced gradually as tolerated">Sips / diet reintroduced gradually as tolerated</label><label><input type="checkbox" class="nvAct" data-n="surgical team informed">Surgical team informed</label><label><input type="checkbox" class="nvAct" data-n="bloods taken (U&E, FBC, CRP, lactate)">Bloods taken (U&amp;E, FBC, CRP, lactate)</label><label><input type="checkbox" class="nvAct" data-n="IV fluids commenced/reviewed as prescribed">IV fluids commenced / reviewed</label><label><input type="checkbox" class="nvAct" data-n="abdominal X-ray requested">Abdominal X-ray requested</label><label><input type="checkbox" class="nvAct" data-n="NG tube insertion requested / placed on free drainage as directed">NG tube insertion requested / NG on free drainage</label><label><input type="checkbox" class="nvAct" data-n="pain, constipation and opioid use reviewed as possible causes">Pain, constipation and opioids reviewed as possible causes</label><label><input type="checkbox" class="nvAct" data-n="blood glucose checked">Blood glucose checked</label></div>
+        <div class="hint">Antiemetic given (as prescribed):</div>
+        <div id="nvDrugRows"></div>
+        <div style="margin-top:6px;">
+          <button type="button" class="reword" style="padding:5px 11px; font-size:0.76rem;" onclick="addNVDrug()">+ Add antiemetic</button>
+          <button type="button" class="reword" style="padding:5px 11px; font-size:0.76rem;" onclick="removeNVDrug()">&minus; Remove last</button>
+        </div>
+        <label class="field" style="margin-top:8px;">Other detail (optional)</label>
+        <input type="text" id="nv_note" placeholder="e.g. settled after second dose, tolerating sips at 06:00">
+      </div>
     </div>
   </div>
 
@@ -1261,7 +1330,6 @@ const DEVICES_CARDIAC = [
 
 const DEVICES_SYMPTOMS = [
   {id:'sorethroat', label:'Sore throat'},
-  {id:'nauseavomit', label:'Nausea/Vomiting'},
   {id:'reflux', label:'Reflux'},
   {id:'indigestion', label:'Indigestion'},
   {id:'agitation', label:'Agitation/Confusion'},
@@ -1824,6 +1892,302 @@ function getVal(id){ const el=document.getElementById(id); return el? el.value.t
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 function capitalize(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
 
+// ---- Abnormal obs: suggested actions, MAP, vomiting ----
+function oaNum(id){ const v=parseFloat(getVal(id)); return isNaN(v)?null:v; }
+function getMAP(){
+  const m=oaNum('v_map'); if(m!==null) return Math.round(m);
+  const s=oaNum('v_bp_sys'), d=oaNum('v_bp_dia'); if(s===null||d===null) return null;
+  return Math.round((s+2*d)/3);
+}
+function updateMAPHint(){
+  const el=document.getElementById('mapHint'); if(!el) return;
+  const m=getMAP();
+  if(m===null){ el.style.display='none'; return; }
+  const manual = oaNum('v_map')!==null;
+  el.style.display='block';
+  el.style.color = m<65 ? 'var(--danger)' : 'var(--ink-soft)';
+  el.textContent = `MAP ${m} mmHg${manual?'':' (calculated from BP)'}` + (m<65 ? ' — below the 65 mmHg target: see "Abnormal obs" actions below.' : ' — within target (65 mmHg or above).');
+}
+function addMAPtoBP(t){
+  if(!document.getElementById('v_map_include') || !document.getElementById('v_map_include').checked) return t;
+  const m=getMAP(); if(m===null) return t;
+  t = String(t).replace(/\s+$/,''); if(!/[.!?]$/.test(t)) t += '.';
+  return t + ` MAP ${m} mmHg` + (m<65 ? ' (below the 65 mmHg target).' : '.');
+}
+const OA_OUTCOMES = ['Obs improving after intervention','Obs unchanged – escalated further','Repeat obs due in 15 minutes','Repeat obs due in 1 hour','Settled, back to routine obs'];
+const A = (id,l,n,extra)=>Object.assign({id,l,n},extra||{});
+const OA_DOC = A('doc','Surgical doctor informed / asked to review','surgical doctor informed');
+const OA_CONDS = {
+  news_high:{ label:'NEWS2 escalation', urgent:true,
+    test:c=>c.news.total>=5 || c.red,
+    desc:c=>`NEWS2 ${c.news.total}${c.red && c.news.total<5 ? ' (red score)' : ''}`,
+    hint:'RCP NEWS2: total 5–6 or any single red score = urgent response (clinician assessment within about 60 min, obs at least hourly, monitored area considered). Total 7 or more = emergency response: continuous monitoring and registrar / critical care level review.',
+    acts:[ A('inform','Surgical SHO / doctor informed','surgical doctor informed'), A('urgent','Urgent medical review requested','urgent medical review requested'),
+      A('reg','Escalated to registrar / critical care outreach (7+ or not responding)','escalated to surgical registrar / critical care outreach'),
+      A('hourly','Obs increased to at least hourly','observations increased to at least hourly'), A('cont','Continuous monitoring commenced (7+)','continuous monitoring commenced'),
+      A('sepsis','Sepsis screen completed','sepsis screen completed'), A('sbar','SBAR handover given','SBAR handover given'),
+      A('nic','Nurse in charge informed','nurse in charge informed'), A('mon','Move to monitored bed / area discussed','move to a monitored bed/area discussed'),
+      A('call','Emergency call put out','emergency call put out') ] },
+  resp:{ label:'Respiratory concern', urgent:true,
+    test:c=>(c.rr!==null && c.rr>=21) || (c.spo2!==null && (c.scale2 ? c.spo2<=87 : c.spo2<=95)),
+    desc:c=>[c.rr!==null?`RR ${c.rr}/min`:'', c.spo2!==null?`SpO2 ${c.spo2}%`:'', c.onO2?`on ${c.o2dev}${(c.o2dev==='venturi'||c.o2dev==='hfnc')&&c.fio2?' FiO2 '+c.fio2+'%':''}${c.flow?' '+c.flow+'L/min':''}`:'room air'].filter(Boolean).join(', '),
+    hint:'Raised RR is often the first sign of deterioration. Think: chest infection, atelectasis, fluid overload, PE, pain splinting, sepsis, aspiration. Target SpO2 94–98% (88–92% if confirmed hypercapnic risk, e.g. COPD).',
+    acts:[ A('o2','Oxygen started / increased to target sats','oxygen started/increased to target saturations'), A('up','Sat upright / positioned to ease breathing','sat upright to optimise breathing'),
+      A('cxr','Chest X-ray requested','chest X-ray requested'), A('abg','ABG / VBG taken','blood gas taken'), A('ecg','12-lead ECG done','12-lead ECG done'),
+      A('bloods','Bloods sent (FBC, U&E, CRP ± lactate)','bloods sent (FBC, U&E, CRP ± lactate)'), A('neb','Nebuliser given','nebuliser given as prescribed'),
+      A('physio','Deep breathing / incentive spirometry / chest physio','deep breathing, incentive spirometry and chest physiotherapy encouraged'),
+      A('pain','Analgesia given (pain limiting breathing)','analgesia given for pain limiting breathing'), A('fb','Fluid balance reviewed (overload?)','fluid balance reviewed for possible overload'),
+      A('sep','Sepsis screen completed','sepsis screen completed'), OA_DOC ] },
+  rr_low:{ label:'Low respiratory rate', urgent:true,
+    test:c=>c.rr!==null && c.rr<=11,
+    desc:c=>`RR ${c.rr}/min`,
+    hint:'RR 11 or below – consider opioid / sedative effect (PCA, epidural, oral opioids). Check sedation score and pupils.',
+    acts:[ A('stim','Patient stimulated / airway opened','patient stimulated and airway checked'), A('sed','Sedation score and pupils checked','sedation score and pupils checked'),
+      A('opi','Opioids / PCA / epidural reviewed, held pending review','opioids/PCA/epidural reviewed and held pending review'), A('nal','Naloxone given as prescribed','naloxone given as prescribed'),
+      A('o2','Oxygen given','oxygen given'), A('abg','Blood gas taken','blood gas taken'), A('pt','Acute pain team informed','acute pain team informed'), OA_DOC ] },
+  o2_high:{ label:'SpO2 above target (Scale 2)', urgent:false,
+    test:c=>c.scale2 && c.onO2 && c.spo2!==null && c.spo2>=93,
+    desc:c=>`SpO2 ${c.spo2}% on ${c.o2dev}`,
+    hint:'Scale 2 target is 88–92%. Too much oxygen can worsen CO2 retention.',
+    acts:[ A('wean','Oxygen weaned back to target 88–92%','oxygen weaned towards target 88–92%'), A('abg','Blood gas taken','blood gas taken'), A('drow','Drowsiness / confusion checked','drowsiness/confusion checked'), OA_DOC ] },
+  hypo:{ label:'Hypotension / low MAP', urgent:true, bolus:true,
+    test:c=>(c.sys!==null && c.sys<=100) || (c.map!==null && c.map<65),
+    desc:c=>`${c.sys!==null?'BP '+c.sys+(c.dia!==null?'/'+c.dia:''):''}${c.map!==null?(c.sys!==null?', ':'')+'MAP '+c.map+' mmHg':''}`,
+    hint:'SBP 90 or below (red score) or MAP under 65 needs prompt action. Think: bleeding (wound, drains, PR), hypovolaemia, sepsis, epidural / opioids / antihypertensives, arrhythmia, MI. If poor response after repeated boluses, doctor to review (repeat gas / lactate, consider HDU).',
+    acts:[ A('flat','Lay flat / legs raised','laid flat with legs raised'), A('bolus','IV fluid bolus given (choose volume / fluid below)','',{bolus:true}),
+      A('recheck','BP rechecked (manual if needed), repeat obs in 15 min','BP rechecked, repeat obs in 15 minutes'),
+      A('bleed','Wound, drains and dressings checked for bleeding','wound, drains and dressings checked for bleeding'),
+      A('meds','Antihypertensives / opioids / epidural / PCA reviewed and held','antihypertensives/opioids/epidural/PCA reviewed and held pending review'),
+      A('iv','IV access checked (large-bore cannula)','IV access checked'),
+      A('bloods','Bloods sent (FBC, U&E, lactate; group & save if bleeding)','bloods sent (FBC, U&E, lactate; group & save if bleeding suspected)'),
+      A('abg','Blood gas / lactate taken','blood gas/lactate taken'), A('ecg','12-lead ECG done','12-lead ECG done'),
+      A('uo','Urine output monitored / fluid balance checked','urine output monitored and fluid balance checked'),
+      A('sep','Sepsis screen completed','sepsis screen completed'),
+      A('map','MAP target (65 or above) agreed with doctor','MAP target (65 mmHg or above) agreed with doctor'),
+      A('hdu','Outreach / HDU review requested (no response to fluids)','critical care outreach/HDU review requested due to poor response to fluids'), OA_DOC ] },
+  hyper:{ label:'Hypertension', urgent:false,
+    test:c=>(c.sys!==null && c.sys>=180) || (c.dia!==null && c.dia>=110),
+    desc:c=>`BP ${c.sys!==null?c.sys:'?'}/${c.dia!==null?c.dia:'?'}`,
+    hint:'Recheck with correct cuff size after rest. Ask about headache, visual change, chest pain, confusion. SBP 220 or above scores red on NEWS2.',
+    acts:[ A('recheck','BP rechecked manually, correct cuff size','BP rechecked manually'), A('cause','Pain / anxiety / full bladder addressed','pain, anxiety and full bladder addressed as possible causes'),
+      A('meds','Regular antihypertensives checked / given','regular antihypertensives checked and given as prescribed'), A('prn','PRN antihypertensive given','PRN antihypertensive given as prescribed'),
+      A('sym','Headache / visual change / chest pain asked about','asked about headache, visual change and chest pain'), A('neuro','Neuro obs checked','neuro observations checked'), A('rep','Repeat BP in 30 min','repeat BP due in 30 minutes'), OA_DOC ] },
+  tachy:{ label:'Tachycardia', urgent:false,
+    test:c=>c.hr!==null && c.hr>=111,
+    desc:c=>`HR ${c.hr} bpm`,
+    hint:'Look for the cause: pain, bleeding / hypovolaemia, sepsis, hypoxia, new AF, anxiety, withdrawal, PE, electrolytes.',
+    acts:[ A('ecg','12-lead ECG done','12-lead ECG done'), A('pulse','Pulse checked manually (rhythm regular / irregular)','pulse checked manually for rhythm'), A('pain','Pain assessed / analgesia given','pain assessed and analgesia given as prescribed'),
+      A('bleed','Wound / drains checked for bleeding; fluid balance reviewed','wound/drains checked for bleeding and fluid balance reviewed'),
+      A('fluids','Fluids encouraged / IV fluids reviewed','fluids encouraged / IV fluids reviewed'), A('sep','Sepsis screen completed','sepsis screen completed'),
+      A('bloods','Bloods sent (FBC, U&E, Mg, CRP)','bloods sent (FBC, U&E, Mg, CRP)'), A('mon','Continuous monitoring / telemetry','continuous monitoring commenced'), OA_DOC ] },
+  brady:{ label:'Bradycardia', urgent:false,
+    test:c=>c.hr!==null && c.hr<=50,
+    desc:c=>`HR ${c.hr} bpm`,
+    hint:'Check for symptoms (dizzy, syncope, chest pain, low BP). Review beta-blockers, digoxin, amiodarone, opioids. Unwell / hypotensive = urgent.',
+    acts:[ A('ecg','12-lead ECG done','12-lead ECG done'), A('sym','Symptoms and BP assessed','symptoms and BP assessed'), A('meds','Rate-slowing drugs (beta-blocker, digoxin, opioids) reviewed and held','rate-slowing drugs reviewed and held pending review'),
+      A('bm','Blood glucose checked','blood glucose checked'), A('bloods','U&E / K+ / Mg checked','U&E, K+ and Mg checked'), A('mon','Continuous monitoring','continuous monitoring commenced'), OA_DOC ] },
+  fever:{ label:'Raised temperature', urgent:false,
+    test:c=>c.temp!==null && c.temp>=38.1,
+    desc:c=>`Temp ${c.temp}°C`,
+    hint:'Treat as possible infection until shown otherwise: check wound, cannula sites, chest, urine, drains, calves.',
+    acts:[ A('sep','Sepsis screen completed','sepsis screen completed'), A('cult','Blood cultures taken','blood cultures taken'), A('para','Paracetamol given','paracetamol given as prescribed'),
+      A('cool','Cooling measures / lighter clothing / fluids encouraged','cooling measures used and fluids encouraged'),
+      A('src','Source checked (wound, lines, chest, urine, drains)','possible source checked (wound, lines, chest, urine, drains)'), A('urine','Urine dip / MSU sent','urine dip/MSU sent'),
+      A('cxr','Chest X-ray requested','chest X-ray requested'), A('bloods','Bloods sent (FBC, CRP, lactate)','bloods sent (FBC, CRP, lactate)'), A('rep','Repeat temp in 1 hour','repeat temperature due in 1 hour'), OA_DOC ] },
+  hypothermia:{ label:'Low temperature', urgent:false,
+    test:c=>c.temp!==null && c.temp<=36.0,
+    desc:c=>`Temp ${c.temp}°C`,
+    hint:'Low temperature can be a sign of sepsis as well as cold exposure – check BM and recheck with a core / tympanic reading.',
+    acts:[ A('warm','Warm blankets / warming device applied','warm blankets/warming device applied'), A('wet','Wet clothing / dressings changed','wet clothing/dressings changed'), A('recheck','Temp rechecked (tympanic / core)','temperature rechecked'),
+      A('bm','Blood glucose checked','blood glucose checked'), A('sep','Sepsis screen completed','sepsis screen completed'), A('warmf','Warmed IV fluids discussed','warmed IV fluids discussed'), A('rep','Repeat temp in 30–60 min','repeat temperature due in 30–60 minutes'), OA_DOC ] },
+  gcs:{ label:'Reduced GCS / new confusion', urgent:true,
+    test:c=>c.newConf || (c.gcs!==null && c.gcs<15 && !c.baseline),
+    desc:c=>c.gcs!==null && c.gcs<15 ? `GCS ${c.gcs}` : 'new confusion',
+    hint:'New confusion scores 3 on NEWS2. Check BM first, then oxygenation, infection, drugs (opioids, sedatives), pain, retention, constipation.',
+    acts:[ A('bm','Blood glucose checked','blood glucose checked'), A('neuro','Full neuro obs (GCS, pupils, limbs)','full neuro observations done'), A('abcde','ABCDE reassessment','ABCDE reassessment done'),
+      A('meds','Opioids / sedatives reviewed','opioids/sedatives reviewed'), A('abg','Blood gas taken','blood gas taken'), A('sep','Sepsis screen completed','sepsis screen completed'),
+      A('ret','Bladder scan / constipation considered','bladder scan/constipation considered as causes'), A('4at','4AT / delirium screen','4AT/delirium screen completed'),
+      A('safe','Safety measures: falls precautions, 1:1 / closer observation','safety measures in place (falls precautions, closer observation)'), A('ct','Imaging (CT head) requested','imaging requested'), OA_DOC ] },
+  uop:{ label:'Low urine output', urgent:false, manual:true,
+    test:()=>false, desc:()=>'under 0.5 ml/kg/hr',
+    hint:'Check the catheter is not blocked / kinked before treating as true oliguria. Consider hypovolaemia, bleeding, AKI, retention.',
+    acts:[ A('cath','Catheter patency checked / flushed per policy','catheter patency checked'), A('scan','Bladder scan done','bladder scan done'), A('fb','Fluid balance chart reviewed','fluid balance chart reviewed'),
+      A('fc','Fluid challenge given','fluid challenge given as prescribed'), A('hourly','Hourly urine output monitoring started','hourly urine output monitoring started'), A('bloods','U&E sent','U&E sent'),
+      A('neph','Nephrotoxic drugs reviewed','nephrotoxic drugs reviewed'), A('obs','BP / HR rechecked','BP and HR rechecked'), OA_DOC ] },
+  bleed:{ label:'Suspected bleeding', urgent:true, manual:true,
+    test:()=>false, desc:()=>'wound / drain / PR / PV / haematuria',
+    hint:'Tachycardia + falling BP + bleeding = urgent senior review.',
+    acts:[ A('press','Direct pressure / dressing reinforced','direct pressure applied and dressing reinforced'), A('meas','Loss measured / drain output recorded, site marked','blood loss measured and drain output recorded'),
+      A('flat','Lay flat / legs raised','laid flat with legs raised'), A('iv','Two large-bore cannulae sited','two large-bore cannulae sited'), A('bloods','FBC, clotting and group & save / crossmatch sent','FBC, clotting and group & save/crossmatch sent'),
+      A('obs','Obs increased to at least 15-minutely','observations increased to at least 15-minutely'), A('nbm','Nil by mouth','nil by mouth'), A('reg','Surgical registrar informed urgently','surgical registrar informed urgently'), OA_DOC ] },
+  chestpain:{ label:'Chest pain / palpitations', urgent:true, manual:true,
+    test:()=>false, desc:()=>'reported by patient',
+    hint:'New chest pain needs a 12-lead ECG and a doctor promptly.',
+    acts:[ A('ecg','12-lead ECG done','12-lead ECG done'), A('obs','Full obs including SpO2 checked','full observations including SpO2 checked'), A('o2','Oxygen given only if hypoxic','oxygen given for hypoxia'),
+      A('trop','Troponin / bloods sent','troponin and bloods sent'), A('pain','Analgesia / GTN given','analgesia/GTN given as prescribed'), A('mon','Continuous monitoring','continuous monitoring commenced'),
+      A('upright','Sat upright, reassured','sat upright and reassured'), A('urg','Doctor informed urgently','doctor informed urgently'), A('call','Emergency call if unstable','emergency call put out') ] },
+};
+const OA_STATE = {}; let OA_MANUAL = []; let oaSig = null;
+function oaSt(id){ return OA_STATE[id] || (OA_STATE[id]={acts:{}, vol:'', fluid:'', outcome:'', other:''}); }
+function oaEsc(x){ return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function oaCtx(){
+  const news=computeNEWS2();
+  const gcsN=parseFloat(getVal('v_gcs'));
+  return { news, red:[news.sRR,news.sSpO2,news.sBP,news.sHR,news.sTemp,news.consciousness].some(x=>x===3),
+    rr:oaNum('v_rr'), spo2:oaNum('v_spo2'), hr:oaNum('v_hr'), sys:oaNum('v_bp_sys'), dia:oaNum('v_bp_dia'), temp:oaNum('v_temp'), map:getMAP(),
+    gcs:isNaN(gcsN)?null:gcsN, onO2:getVal('v_o2device')!=='room air', o2dev:getVal('v_o2device')||'room air', flow:getVal('v_flow'), fio2:getVal('v_hfnc_fio2'), scale2:news.scale2,
+    baseline:!!(document.getElementById('D_baseline_chk')&&document.getElementById('D_baseline_chk').checked), newConf:!!(document.getElementById('D_other_chk')&&document.getElementById('D_other_chk').checked) };
+}
+function oaActiveIds(ctx){ return Object.keys(OA_CONDS).filter(k=>OA_CONDS[k].test(ctx) || OA_MANUAL.includes(k)); }
+function oaCardHtml(id,ctx){
+  const c=OA_CONDS[id], st=oaSt(id), auto=c.test(ctx);
+  const acts=c.acts.map(a=>`<label><input type="checkbox" ${st.acts[a.id]?'checked':''} onchange="oaSetAct('${id}','${a.id}',this.checked)">${a.l}</label>`).join('');
+  let bolus='';
+  if(c.bolus){
+    const vo=['','250ml','500ml','1000ml'].map(v=>`<option value="${v}" ${st.vol===v?'selected':''}>${v||'volume'}</option>`).join('');
+    const fl=['',"Hartmann's",'0.9% sodium chloride','Plasma-Lyte'].map(v=>`<option value="${v}" ${st.fluid===v?'selected':''}>${v||'fluid'}</option>`).join('');
+    bolus=`<div class="oabolus"><div><label class="field">Bolus volume</label><select onchange="oaSetField('${id}','vol',this.value)">${vo}</select></div><div><label class="field">Fluid</label><select onchange="oaSetField('${id}','fluid',this.value)">${fl}</select></div>
+      <div><label class="field">MAP mmHg (optional)</label><input type="number" style="width:100%;" value="${oaEsc(getVal('v_map'))}" placeholder="auto ${ctx.map===null?'':ctx.map}" onchange="oaSetMAP(this.value)"></div>
+      <div style="flex:1 1 200px;"><label style="display:flex; gap:5px; align-items:center; font-size:0.82rem;"><input type="checkbox" ${document.getElementById('v_map_include').checked?'checked':''} onchange="oaMapInc(this.checked)">Include MAP in the note</label></div></div>`;
+  }
+  const out=['<option value="">Outcome (optional)</option>'].concat(OA_OUTCOMES.map(o=>`<option ${st.outcome===o?'selected':''}>${o}</option>`)).join('');
+  return `<div class="oacard${c.urgent?' urgent':''}"><div class="oahead"><b>${c.label}</b><span class="oadesc">${oaEsc(c.desc(ctx))}</span>${auto?'':`<button type="button" class="sfx" onclick="oaRemove('${id}')">×</button>`}</div>
+    <div class="oahint">${c.hint}</div><div class="oaacts">${acts}</div>${bolus}
+    <div class="row2" style="margin:8px 0 0;"><div><select onchange="oaSetField('${id}','outcome',this.value)" style="width:100%;">${out}</select></div><div><input type="text" style="width:100%;" value="${oaEsc(st.other)}" placeholder="Other action / detail" oninput="oaSetField('${id}','other',this.value)"></div></div></div>`;
+}
+function renderOA(){
+  const list=document.getElementById('oaList'); if(!list) return;
+  const ctx=oaCtx(), ids=oaActiveIds(ctx);
+  const sig=ids.map(id=>id+':'+OA_CONDS[id].desc(ctx)).join('|')+'#'+OA_MANUAL.join(',');
+  if(sig===oaSig) return; oaSig=sig;
+  list.innerHTML = ids.length ? ids.map(id=>oaCardHtml(id,ctx)).join('') : '<div class="hint" style="margin-top:6px;">No abnormal observations detected from the values entered above.</div>';
+  const chips=document.getElementById('oaChips');
+  chips.innerHTML=Object.keys(OA_CONDS).map(k=>{ const auto=OA_CONDS[k].test(ctx); return `<label class="${auto?'auto':''}"><input type="checkbox" ${(auto||OA_MANUAL.includes(k))?'checked':''} ${auto?'disabled':''} onchange="oaToggle('${k}',this.checked)">${OA_CONDS[k].label}</label>`; }).join('');
+}
+function oaSetMAP(v){ document.getElementById('v_map').value=v; renderNEWS2(); }
+function oaMapInc(on){ document.getElementById('v_map_include').checked=on; }
+function oaSetAct(id,a,v){ oaSt(id).acts[a]=v; }
+function oaSetField(id,f,v){ oaSt(id)[f]=v; }
+function oaToggle(id,on){ OA_MANUAL=OA_MANUAL.filter(x=>x!==id); if(on) OA_MANUAL.push(id); oaSig=null; renderOA(); }
+function oaRemove(id){ OA_MANUAL=OA_MANUAL.filter(x=>x!==id); oaSig=null; renderOA(); }
+function buildOALines(){
+  const ctx=oaCtx(), out=[], seen=new Set(); let lastOutcome='';
+  oaActiveIds(ctx).forEach(id=>{
+    const c=OA_CONDS[id], st=oaSt(id), parts=[]; let dupes=0;
+    const add=(txt)=>{ const k=txt.toLowerCase().split(' (')[0].replace(/[.\s]+$/,''); if(seen.has(k)){ dupes++; return; } seen.add(k); parts.push(txt); };
+    c.acts.forEach(a=>{
+      if(!st.acts[a.id]) return;
+      if(a.bolus) add((st.vol?st.vol+' ':'')+(st.fluid?st.fluid+' ':'')+'IV fluid bolus given as prescribed');
+      else add(a.n);
+    });
+    if(st.other && st.other.trim()) add(st.other.trim().replace(/[.\s]+$/,''));
+    let outcome=st.outcome; if(outcome && outcome===lastOutcome) outcome=''; else if(outcome) lastOutcome=outcome;
+    if(!parts.length && !dupes && !outcome) return;
+    let line = `${c.label} (${c.desc(ctx)})`;
+    if(parts.length) line += ': ' + parts.join('; ') + (dupes ? '; other actions as above' : '') + '.';
+    else if(dupes) line += ': managed with the actions above.';
+    else line += '.';
+    if(outcome) line += ` Outcome: ${outcome.charAt(0).toLowerCase()+outcome.slice(1)}.`;
+    out.push(line);
+  });
+  const esc=getVal('oa_esc'), plan=getVal('oa_plan');
+  if(esc) out.push(`Escalated to ${esc}` + (plan?` — plan: ${plan}`:'') + '.');
+  else if(plan) out.push(`Medical plan: ${plan}.`);
+  return out;
+}
+(function(){ const orig=updateGCSTotal; window.updateGCSTotal=function(){ const r=orig.apply(this,arguments); try{ renderOA(); }catch(e){} return r; }; })();
+
+// ---- Nausea & vomiting ----
+const NV_DRUGS = {
+  'Ondansetron':{routes:['IV','PO','ODT','IM'], note:'5-HT3 antagonist, usual first choice for post-op nausea/vomiting. Caution: QT prolongation (other QT-prolonging drugs, low K+/Mg), constipation.'},
+  'Cyclizine':{routes:['IV','IM','PO'], note:'Antihistamine (usual second line). Caution in severe heart failure / acute MI and in the elderly (lower dose). Do not combine with prochlorperazine.'},
+  'Prochlorperazine':{routes:['IM','PO','Buccal'], note:'Phenothiazine (usual third line). Caution in the elderly, Parkinson’s disease and QT prolongation. Do not combine with cyclizine.'},
+  'Metoclopramide':{routes:['IV','IM','PO'], note:'Prokinetic: AVOID in suspected bowel obstruction / ileus and after bowel surgery. Short-term use; risk of extrapyramidal side-effects.'},
+  'Domperidone':{routes:['PO','PR'], note:'Prokinetic: avoid in bowel obstruction. QT / cardiac risk, short-term use only. Often used in Parkinson’s disease.'},
+  'Haloperidol':{routes:['PO','SC','IM'], note:'Dopamine antagonist for opioid-/metabolic-related nausea. QT prolongation; caution in the elderly and Parkinson’s disease.'},
+  'Levomepromazine':{routes:['SC','PO','IM'], note:'Broad-spectrum, sedating; can cause postural hypotension. Usually second-line / palliative.'},
+  'Dexamethasone':{routes:['IV','PO'], note:'Rescue / add-on antiemetic. Raises blood glucose – check BM in diabetic patients. Do not repeat the same dose.'},
+  'Hyoscine butylbromide':{routes:['SC','IV','IM'], note:'Antispasmodic / anti-secretory, used for vomiting from bowel obstruction or colic on medical direction.'},
+  'Other (specify)':{routes:['IV','IM','PO','SC','PR','Other'], note:''}
+};
+let nvDrugN = 0;
+function nvRowHtml(n){
+  const d=['<option value="">drug</option>'].concat(Object.keys(NV_DRUGS).map(k=>`<option>${k}</option>`)).join('');
+  const e=['Good effect','Partial effect','No effect – second-line requested'].map(x=>`<option>${x}</option>`).join('');
+  return `<div class="nvrow" id="nvrow_${n}"><div style="flex:2 1 150px;"><label class="field">Antiemetic</label><select class="nv-drug" onchange="nvDrugChanged(this)">${d}</select><input type="text" class="nv-drug-other" placeholder="specify drug" style="display:none; margin-top:4px;"></div>
+    <div><label class="field">Route</label><select class="nv-route"><option value="">route</option></select></div>
+    <div><label class="field">Time</label><input type="text" class="nv-time" placeholder="e.g. 02:15"></div>
+    <div style="flex:1.5 1 140px;"><label class="field">Effect</label><select class="nv-effect"><option value="">&mdash;</option>${e}</select></div></div>`;
+}
+function addNVDrug(){ nvDrugN++; document.getElementById('nvDrugRows').insertAdjacentHTML('beforeend', nvRowHtml(nvDrugN)); updateNVHint(); }
+function removeNVDrug(){ const c=document.getElementById('nvDrugRows'); if(c.lastElementChild) c.lastElementChild.remove(); updateNVHint(); }
+function nvDrugChanged(sel){
+  const row=sel.closest('.nvrow'), d=NV_DRUGS[sel.value];
+  const rs=row.querySelector('.nv-route');
+  rs.innerHTML='<option value="">route</option>'+(d?d.routes:[]).map(r=>`<option>${r}</option>`).join('');
+  row.querySelector('.nv-drug-other').style.display = sel.value==='Other (specify)' ? '' : 'none';
+  updateNVHint();
+}
+function nvDrugRows(){
+  return Array.from(document.querySelectorAll('#nvDrugRows .nvrow')).map(r=>{
+    let drug=r.querySelector('.nv-drug').value; if(drug==='Other (specify)') drug=r.querySelector('.nv-drug-other').value.trim() || 'Antiemetic';
+    return {raw:r.querySelector('.nv-drug').value, drug, route:r.querySelector('.nv-route').value, time:r.querySelector('.nv-time').value.trim(), effect:r.querySelector('.nv-effect').value};
+  }).filter(x=>x.raw);
+}
+function updateNVHint(){
+  const box=document.getElementById('nvHint'); if(!box) return;
+  const on=document.getElementById('nv_chk').checked;
+  if(!on){ box.style.display='none'; return; }
+  const content=Array.from(document.querySelectorAll('.nvContent:checked'));
+  const assoc=Array.from(document.querySelectorAll('.nvAssoc:checked')).map(x=>x.value);
+  const msgs=[]; let red=false;
+  const bloodType=content.filter(x=>x.dataset.red==='2' && /coffee|blood/.test(x.dataset.label));
+  const faec=content.some(x=>/faecul/.test(x.dataset.label));
+  const bile=content.some(x=>/bile/.test(x.dataset.label));
+  const distension=assoc.includes('abdominal distension'), noflatus=assoc.includes('not passing flatus')||assoc.includes('bowels not opened');
+  if(bloodType.length){ red=true; msgs.push('⚠ Coffee-ground / blood in vomit: possible upper GI bleed – check obs now, inform the doctor urgently, consider two large-bore cannulae, group & save / crossmatch, nil by mouth.'); }
+  if(faec || (distension && (noflatus||bile)) || getVal('nv_cause')==='suspected ileus / bowel obstruction'){ red=true; msgs.push('⚠ Possible bowel obstruction / ileus: inform the surgical team, keep nil by mouth, consider NG tube, abdominal X-ray, bloods (U&E, FBC, CRP, lactate) and IV fluids; hourly fluid balance.'); }
+  if(getVal('nv_freq')==='persistently / ongoing'){ msgs.push('Persistent vomiting: check hydration, U&E / electrolytes and obs; review route of antiemetic (IV/IM if not keeping oral down).'); }
+  const rows=nvDrugRows(), names=rows.map(r=>r.raw);
+  const suspectedObs = red && (faec || distension || getVal('nv_cause')==='suspected ileus / bowel obstruction');
+  names.forEach(n=>{ const d=NV_DRUGS[n]; if(d && d.note) msgs.push(`${n}: ${d.note}`); });
+  if((names.includes('Metoclopramide')||names.includes('Domperidone')) && (suspectedObs || distension)) msgs.unshift('⚠ Metoclopramide / domperidone are prokinetics – avoid if bowel obstruction or ileus is suspected; check with the doctor before giving.');
+  if(names.includes('Cyclizine') && names.includes('Prochlorperazine')) msgs.unshift('⚠ Cyclizine and prochlorperazine have similar side-effects and should not be used together – check with the prescriber.');
+  const dup=names.find((n,i)=>names.indexOf(n)!==i && n!=='Other (specify)');
+  if(dup) msgs.push(`${dup} repeated – a repeat of the same antiemetic within about 6 hours is unlikely to help; ask for a drug from a different class.`);
+  if(!msgs.length){ box.style.display='none'; return; }
+  box.className='nvhint'+(red?'':' amber'); box.style.display='block';
+  box.innerHTML=msgs.map(m=>`<div style="margin-bottom:4px;">${oaEsc(m)}</div>`).join('');
+}
+function buildNVLines(){
+  if(!document.getElementById('nv_chk').checked) return [];
+  const sym=getVal('nv_symptom'), freq=getVal('nv_freq'), amt=getVal('nv_amount');
+  const contents=Array.from(document.querySelectorAll('.nvContent:checked')).map(x=>x.dataset.label);
+  const assoc=Array.from(document.querySelectorAll('.nvAssoc:checked')).map(x=>x.value);
+  let cause=getVal('nv_cause'); if(cause==='Other (specify)') cause=getVal('nv_cause_other');
+  const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+  let l1;
+  if(sym==='nausea') l1='Patient complained of nausea';
+  else if(sym==='retching') l1='Patient retching' + (freq?` ${freq}`:'') + ', nothing brought up';
+  else l1=(sym==='both'?'Patient nauseated and vomited':'Patient vomited') + (freq?` ${freq}`:'');
+  if(amt && sym!=='nausea' && sym!=='retching') l1+=` (${amt})`;
+  if(contents.length && sym!=='nausea') l1+=`; vomit was ${join(contents)}`;
+  const out=[l1+'.'];
+  if(assoc.length) out.push(`Associated: ${join(assoc)}.`);
+  if(cause) out.push(`Likely cause: ${cause}.`);
+  const acts=Array.from(document.querySelectorAll('.nvAct:checked')).map(x=>x.dataset.n);
+  if(acts.length) out.push('Actions: '+acts.join('; ')+'.');
+  const rows=nvDrugRows();
+  if(rows.length){
+    const txt=rows.map(r=>`${r.drug}${r.route?' '+r.route:''} given as prescribed${r.time?' at '+r.time:''}${r.effect?', '+r.effect.charAt(0).toLowerCase()+r.effect.slice(1):''}`);
+    out.push(`Antiemetic${rows.length>1?'s':''}: ${txt.join('; ')}.`);
+  }
+  const note=getVal('nv_note'); if(note) out.push(capitalize(note).replace(/[.\s]+$/,'')+'.');
+  return out;
+}
+addNVDrug();
+renderOA();
+
 // ---- NEWS2 scoring (RCP NEWS2, 2017/2022 chart) ----
 function scoreRR(rr){ if(rr==='') return null; const v=parseFloat(rr);
   if(v<=8) return 3; if(v<=11) return 1; if(v<=20) return 0; if(v<=24) return 2; return 3; }
@@ -1871,6 +2235,8 @@ function renderNEWS2(){
 
   const redFlag = [r.sRR,r.sSpO2,r.sBP,r.sHR,r.sTemp,r.consciousness].some(x=>x===3);
   updateSepsisSixVisibility();
+  updateMAPHint();
+  renderOA();
   return r;
 }
 function updateSepsisSixVisibility(){
@@ -1937,7 +2303,7 @@ function renderNewsEntries(){
           <option value="venturi">Venturi mask</option>
         </select></div>
         <div><label class="field">Flow L/min</label><input type="number" id="newsEntry_flow_${i}" placeholder="e.g. 2"></div>
-        <div id="newsEntry_hfnc_fio2_wrap_${i}" style="display:none;"><label class="field">HFNC FiO2 %</label><input type="number" id="newsEntry_hfnc_fio2_${i}" placeholder="e.g. 40"></div>
+        <div id="newsEntry_hfnc_fio2_wrap_${i}" style="display:none;"><label class="field">FiO2 %</label><input type="number" id="newsEntry_hfnc_fio2_${i}" list="venturiFio2" placeholder="e.g. 40"></div>
         <div id="newsEntry_hfnc_temp_wrap_${i}" style="display:none;"><label class="field">HFNC Temp &deg;C</label><input type="number" id="newsEntry_hfnc_temp_${i}" placeholder="e.g. 34"></div>
         <div><label class="field">HR bpm</label><input type="number" id="newsEntry_hr_${i}" oninput="updateNewsEntryScore(${i})"></div>
         <div><label class="field">BP systolic</label><input type="number" id="newsEntry_bpsys_${i}" oninput="updateNewsEntryScore(${i})"></div>
@@ -2281,17 +2647,17 @@ function renderFbEntries(){
 }
 renderFbEntries();
 function toggleHFNCFields(){
-  const isHFNC = getVal('v_o2device') === 'hfnc';
+  const isHFNC = getVal('v_o2device') === 'hfnc', isVent = getVal('v_o2device') === 'venturi';
   const fio2Wrap = document.getElementById('v_hfnc_fio2_wrap');
   const tempWrap = document.getElementById('v_hfnc_temp_wrap');
-  if(fio2Wrap) fio2Wrap.style.display = isHFNC ? '' : 'none';
+  if(fio2Wrap) fio2Wrap.style.display = (isHFNC||isVent) ? '' : 'none';
   if(tempWrap) tempWrap.style.display = isHFNC ? '' : 'none';
 }
 function toggleHFNCFieldsEntry(i){
-  const isHFNC = getVal('newsEntry_o2dev_'+i) === 'hfnc';
+  const isHFNC = getVal('newsEntry_o2dev_'+i) === 'hfnc', isVent = getVal('newsEntry_o2dev_'+i) === 'venturi';
   const fio2Wrap = document.getElementById('newsEntry_hfnc_fio2_wrap_'+i);
   const tempWrap = document.getElementById('newsEntry_hfnc_temp_wrap_'+i);
-  if(fio2Wrap) fio2Wrap.style.display = isHFNC ? '' : 'none';
+  if(fio2Wrap) fio2Wrap.style.display = (isHFNC||isVent) ? '' : 'none';
   if(tempWrap) tempWrap.style.display = isHFNC ? '' : 'none';
 }
 function renderPainCheck(){
@@ -2436,6 +2802,12 @@ function buildO2DeviceTxt(o2dev, flow, fio2, hfncTemp){
     if(hfncTemp) parts.push(`humidified at ${hfncTemp}\u00b0C`);
     return parts.length ? `HFNC (${parts.join(', ')})` : 'HFNC';
   }
+  if(dev === 'venturi'){
+    const vp = [];
+    if(fio2) vp.push(`FiO2 ${fio2}%`);
+    if(flow) vp.push(`flow ${flow}L/min`);
+    return vp.length ? `venturi mask (${vp.join(', ')})` : 'venturi mask';
+  }
   const flowTxt = flow ? ` at ${flow}L/min` : '';
   return `${dev}${flowTxt}`;
 }
@@ -2520,16 +2892,18 @@ function combineSpO2All(readings){
   if(devices.length===1){
     const dev = devices[0];
     if(dev==='room air'){ deviceTxt = ' on room air'; }
-    else if(dev==='hfnc'){
+    else if(dev==='hfnc' || dev==='venturi'){
+      const isVent = dev==='venturi';
       const fio2s = vals.filter(r=>r.fio2).map(r=>parseFloat(r.fio2));
       const flows = vals.filter(r=>r.flow).map(r=>parseFloat(r.flow));
-      const temps = vals.filter(r=>r.hfncTemp).map(r=>parseFloat(r.hfncTemp));
+      const temps = isVent ? [] : vals.filter(r=>r.hfncTemp).map(r=>parseFloat(r.hfncTemp));
       const rangeTxt = (arr)=> arr.length ? (Math.min(...arr)===Math.max(...arr) ? `${Math.min(...arr)}` : `${Math.min(...arr)}-${Math.max(...arr)}`) : null;
       const hfncParts = [];
       const fio2Range = rangeTxt(fio2s); if(fio2Range) hfncParts.push(`FiO2 ${fio2Range}%`);
       const flowRange = rangeTxt(flows); if(flowRange) hfncParts.push(`flow ${flowRange}L/min`);
       const tempRange = rangeTxt(temps); if(tempRange) hfncParts.push(`humidified at ${tempRange}\u00b0C`);
-      deviceTxt = hfncParts.length ? ` on HFNC (${hfncParts.join(', ')})` : ' on HFNC';
+      const devName = isVent ? 'venturi mask' : 'HFNC';
+      deviceTxt = hfncParts.length ? ` on ${devName} (${hfncParts.join(', ')})` : ` on ${devName}`;
     }
     else {
       const flows = vals.filter(r=>r.flow).map(r=>parseFloat(r.flow));
@@ -3547,18 +3921,6 @@ const DEVICE_TEMPLATES = {
         `Complains of sore throat; treated with ${tx}, ${effect.toLowerCase()}.`
       ]); }
   },
-  nauseavomit: {
-    title:'Nausea/Vomiting',
-    fields:[
-      {id:'nv_treatment', label:'Antiemetic given', type:'select_other', options:['Cyclizine','Ondansetron','Metoclopramide','Prochlorperazine','Domperidone']},
-      {id:'nv_effect', label:'Effect', type:'select', options:['Good effect','Ongoing/no relief']},
-    ],
-    build:(f)=>{ const tx=f.nv_treatment||'[antiemetic]', effect=f.nv_effect||'Good effect';
-      return pick([
-        `Nausea/vomiting reported; ${tx} given as prescribed, ${effect.toLowerCase()}.`,
-        `Complains of nausea/vomiting; treated with ${tx}, ${effect.toLowerCase()}.`
-      ]); }
-  },
   reflux: {
     title:'Reflux',
     fields:[
@@ -4038,7 +4400,7 @@ function renderDeviceSections(){
       card.innerHTML = `<h2>IV/PO Antibiotics</h2>
         <div class="opt"><input type="checkbox" id="abx_amg_chk" onchange="toggleAMG()"><label>AMG (Amoxicillin + Metronidazole + Gentamicin triple therapy)</label></div>
         <label class="field">IV antibiotics (ctrl/cmd-click, or tap+drag on mobile, to select multiple)</label>
-        <select id="abx_iv_select" class="abxIVSelect" multiple size="8" onchange="updateAbxLevel()" style="width:100%;">
+        <select id="abx_iv_select" class="abxIVSelect" multiple size="10" onchange="updateAbxLevel()" style="width:100%;">
           <option value="Tazocin">Tazocin</option>
           <option value="Meropenem">Meropenem</option>
           <option value="Gentamicin">Gentamicin</option>
@@ -4054,9 +4416,28 @@ function renderDeviceSections(){
           <option value="Ciprofloxacin">Ciprofloxacin</option>
           <option value="Clindamycin">Clindamycin</option>
           <option value="Levofloxacin">Levofloxacin</option>
+          <option value="Benzylpenicillin">Benzylpenicillin</option>
+          <option value="Ceftazidime">Ceftazidime</option>
+          <option value="Cefotaxime">Cefotaxime</option>
+          <option value="Ertapenem">Ertapenem</option>
+          <option value="Temocillin">Temocillin</option>
+          <option value="Aztreonam">Aztreonam</option>
+          <option value="Amikacin">Amikacin</option>
+          <option value="Azithromycin">Azithromycin</option>
+          <option value="Clarithromycin">Clarithromycin</option>
+          <option value="Erythromycin">Erythromycin</option>
+          <option value="Doxycycline">Doxycycline</option>
+          <option value="Linezolid">Linezolid</option>
+          <option value="Daptomycin">Daptomycin</option>
+          <option value="Fosfomycin">Fosfomycin</option>
+          <option value="Colistin">Colistin</option>
+          <option value="Tigecycline">Tigecycline</option>
+          <option value="Aciclovir (antiviral)">Aciclovir (antiviral)</option>
+          <option value="Fluconazole (antifungal)">Fluconazole (antifungal)</option>
+          <option value="Caspofungin (antifungal)">Caspofungin (antifungal)</option>
         </select>
         <label class="field" style="margin-top:10px;">PO antibiotics (ctrl/cmd-click, or tap+drag on mobile, to select multiple)</label>
-        <select id="abx_po_select" class="abxPOSelect" multiple size="7" style="width:100%;">
+        <select id="abx_po_select" class="abxPOSelect" multiple size="9" style="width:100%;">
           <option value="Co-amoxiclav">Co-amoxiclav</option>
           <option value="Flucloxacillin">Flucloxacillin</option>
           <option value="Amoxicillin">Amoxicillin</option>
@@ -4068,7 +4449,21 @@ function renderDeviceSections(){
           <option value="Clindamycin">Clindamycin</option>
           <option value="Co-trimoxazole">Co-trimoxazole</option>
           <option value="Levofloxacin">Levofloxacin</option>
+          <option value="Clarithromycin">Clarithromycin</option>
+          <option value="Erythromycin">Erythromycin</option>
+          <option value="Azithromycin">Azithromycin</option>
+          <option value="Nitrofurantoin">Nitrofurantoin</option>
+          <option value="Pivmecillinam">Pivmecillinam</option>
+          <option value="Phenoxymethylpenicillin">Phenoxymethylpenicillin</option>
+          <option value="Fusidic acid">Fusidic acid</option>
+          <option value="Rifampicin">Rifampicin</option>
+          <option value="Linezolid">Linezolid</option>
+          <option value="Fluconazole (antifungal)">Fluconazole (antifungal)</option>
+          <option value="Nystatin (antifungal)">Nystatin (antifungal)</option>
+          <option value="Aciclovir (antiviral)">Aciclovir (antiviral)</option>
         </select>
+        <label class="field" style="margin-top:10px;">Other antibiotic / antimicrobial not listed (optional)</label>
+        <input type="text" id="abx_other_text" placeholder="e.g. Ceftaroline IV, Cefradine PO">
         <div class="reveal" id="abx_gent_wrap">
           <label class="field">Gentamicin trough level (mg/L)</label>
           <input type="text" id="abx_gent_level" oninput="updateAbxLevel()" placeholder="e.g. 0.8">
@@ -4370,6 +4765,8 @@ function buildAbxText(){
   const lines = [];
   if(ivDrugs.length) lines.push(pick([`IV ${ivDrugs.join(', ')} administered as prescribed, regularly, with no adverse reaction noted.`, `IV ${ivDrugs.join(', ')} given as charted, no adverse reaction observed.`]));
   if(poDrugs.length) lines.push(pick([`PO ${poDrugs.join(', ')} administered as prescribed, regularly, with no adverse reaction noted.`, `PO ${poDrugs.join(', ')} given as charted, no adverse reaction observed.`]));
+  const abxOther = getVal('abx_other_text');
+  if(abxOther) lines.push(`${abxOther} also given as prescribed.`);
   if(ivDrugs.includes('Gentamicin')){
     const level = getVal('abx_gent_level');
     if(level){
@@ -4569,6 +4966,7 @@ function buildNoteText(){
     const sgasLine = abgText(sgasF, 'sgas');
     if(sgasLine) lines.push(sgasLine.trim());
   }
+  buildOALines().forEach(t=>lines.push(t));
   lines.push('');
 
   const rr=getVal('v_rr'), spo2=getVal('v_spo2'), o2dev=getVal('v_o2device'), flow=getVal('v_flow');
@@ -4586,7 +4984,7 @@ function buildNoteText(){
         case 'B_rr': t = combineRR(allReadings); break;
         case 'B_spo2': t = combineSpO2All(allReadings); break;
         case 'C_hr': t = combineHR(allReadings); break;
-        case 'C_bp': t = combineBPAll(allReadings); break;
+        case 'C_bp': t = addMAPtoBP(combineBPAll(allReadings)); break;
         case 'D_gcs': t = varyGCS2(gcs, evm); break;
         case 'D_pain': t = varyPain(painLevel); break;
         case 'D_bm': t = varyBM(bm); break;
@@ -4792,6 +5190,7 @@ function buildNoteText(){
     const o = getVal('fluidORS_text')||'[solution/detail]';
     lines.push(pick([`Oral rehydration drink given: ${o}.`, `Given ${o} to help replace lost fluid and salts, encouraged to drink as able.`]));
   }
+  buildNVLines().forEach(t=>lines.push(t));
   lines.push('');
 
   const ubLines = [];
